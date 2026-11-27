@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Selina's Puzzelwereld</title>
+  <title>Selina's Make-Over Puzzel</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
     body {
       margin: 0;
       padding: 0;
-      background: #0b0f19;
+      background: #0f1020;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -23,35 +23,28 @@
     }
     #game-container {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       height: 100vh;
-      max-height: 820px;
-      background: #111;
+      max-height: 850px;
+      background: #18192f;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
-      transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1);
       box-shadow: 0 15px 40px rgba(0,0,0,0.6);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 22px;
+      padding: 16px 20px;
       color: #fff;
       font-weight: 700;
       font-size: 1.1rem;
-      z-index: 10;
-    }
-    .level-indicator {
-      background: rgba(0,0,0,0.25);
-      padding: 6px 16px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
+      background: rgba(0,0,0,0.2);
     }
     .btn-action {
-      background: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.12);
       border: none;
       color: #fff;
       padding: 8px 14px;
@@ -62,62 +55,118 @@
     }
     .btn-action:active {
       transform: scale(0.95);
-      background: rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.25);
     }
-    .content-area {
+    
+    /* Main Game Board */
+    .game-board {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      padding: 24px;
+      justify-content: space-between;
+      padding: 15px 20px 25px 20px;
       position: relative;
     }
-    .instruction {
-      color: rgba(255,255,255,0.92);
-      font-size: 1.15rem;
-      text-align: center;
-      margin-bottom: 30px;
+
+    /* Target vs Current Display */
+    .targets-row {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .target-box, .current-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #a0a5c0;
       font-weight: 600;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.25);
-      max-width: 340px;
-      line-height: 1.4;
     }
-    
-    /* Puzzel componenten */
-    .puzzle-grid {
-      display: grid;
-      gap: 16px;
-      justify-content: center;
-    }
-    .tile {
-      width: 76px;
-      height: 76px;
-      background: rgba(0, 0, 0, 0.22);
-      border: 3.5px solid rgba(255, 255, 255, 0.75);
-      border-radius: 18px;
+    .mini-canvas {
+      width: 55px;
+      height: 55px;
+      background: #252845;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.2);
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 2.1rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.25s ease, border-color 0.25s ease;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-    }
-    .tile:active {
-      transform: scale(0.91);
-    }
-    .tile.lit {
-      background: #ffffff;
-      border-color: #ffffff;
-      box-shadow: 0 0 20px rgba(255,255,255,0.6);
+      margin-top: 4px;
     }
 
-    /* Hoofdmenu */
+    /* Avatar Canvas Area */
+    .avatar-stage {
+      width: 240px;
+      height: 240px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      border: 3px dashed rgba(255,255,255,0.15);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+    }
+    .avatar-stage svg {
+      width: 190px;
+      height: 190px;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .avatar-stage.pulse svg {
+      transform: scale(1.08);
+    }
+
+    /* Toolbox Stations (Bottom) */
+    .toolbox {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      background: rgba(0,0,0,0.25);
+      padding: 15px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .tool-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+    .tool-btn {
+      background: #2b2d54;
+      border: 2px solid rgba(255,255,255,0.15);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .tool-btn:active {
+      transform: scale(0.92);
+    }
+    .paint-red { background: #e63946; border-color: #ff6b6b; }
+    .paint-blue { background: #1d3557; border-color: #457b9d; }
+    .paint-yellow { background: #ffb703; border-color: #ffd166; color: #111; }
+    .paint-green { background: #2a9d8f; border-color: #48cae4; }
+    .wash-btn { background: #457b9d; border-color: #a8dadc; }
+
+    /* Menu Screen */
     #screen-menu {
       position: absolute;
       inset: 0;
-      background: #121629;
+      background: #111226;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -127,31 +176,30 @@
     }
     #screen-menu h1 {
       color: #ffd166;
-      font-size: 2.4rem;
-      margin: 0 0 10px;
+      font-size: 2.2rem;
+      margin: 0 0 8px;
       text-align: center;
       font-weight: 800;
-      letter-spacing: -0.5px;
     }
     #screen-menu p {
       color: #94a3b8;
-      margin-bottom: 35px;
+      margin-bottom: 30px;
       text-align: center;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 15px;
       width: 100%;
       max-width: 320px;
     }
     .menu-btn {
       aspect-ratio: 1;
-      background: #1e293b;
-      border: 3px solid #334155;
+      background: #1e2243;
+      border: 3px solid #323868;
       color: #fff;
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       font-weight: 700;
       border-radius: 20px;
       cursor: pointer;
@@ -169,12 +217,12 @@
       box-shadow: 0 4px 15px rgba(247, 37, 133, 0.4);
     }
 
-    /* Win overlay */
+    /* Win Overlay */
     .win-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 15, 25, 0.8);
-      backdrop-filter: blur(5px);
+      background: rgba(15, 16, 32, 0.82);
+      backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -189,15 +237,15 @@
       pointer-events: auto;
     }
     .win-box {
-      background: #1e293b;
+      background: #1e2243;
       color: #fff;
       padding: 35px 25px;
       border-radius: 28px;
       text-align: center;
       width: 85%;
       max-width: 340px;
-      border: 2px solid rgba(255,255,255,0.1);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
       transform: scale(0.85);
       transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -216,7 +264,7 @@
     }
     .btn-next {
       background: #4cc9f0;
-      color: #0b0f19;
+      color: #0f1020;
       border: none;
       padding: 14px 28px;
       font-size: 1.15rem;
@@ -225,7 +273,6 @@
       cursor: pointer;
       width: 100%;
       box-shadow: 0 6px 20px rgba(76, 201, 240, 0.4);
-      transition: transform 0.15s;
     }
     .btn-next:active {
       transform: scale(0.96);
@@ -237,25 +284,56 @@
 <div id="game-container">
   <!-- Hoofdmenu -->
   <div id="screen-menu">
-    <h1>Selina's Puzzels</h1>
-    <p>Strakke logica in Bart Bonte-stijl</p>
+    <h1>Selina's Make-Over</h1>
+    <p>Laag over laag puzzelen in Bart Bonte-stijl!</p>
     <div class="menu-grid" id="menu-grid"></div>
   </div>
 
   <!-- Game Scherm -->
   <div class="header">
     <button class="btn-action" onclick="returnToMenu()">← Menu</button>
-    <div class="level-indicator" id="level-title">Level 1</div>
-    <button class="btn-action" onclick="resetCurrentLevel()">↺</button>
+    <div id="level-title">Level 1</div>
+    <button class="btn-action" onclick="resetLevel()">↺ Opnieuw</button>
   </div>
 
-  <div class="content-area" id="puzzle-area"></div>
+  <div class="game-board">
+    <!-- Doel vs Huidig -->
+    <div class="targets-row">
+      <div class="target-box">
+        Doel
+        <div class="mini-canvas" id="target-preview"></div>
+      </div>
+      <div style="font-size: 1.4rem; color: #565a80;">➔</div>
+      <div class="current-box">
+        Jouw Creatie
+        <div class="mini-canvas" id="current-preview"></div>
+      </div>
+    </div>
 
-  <!-- Win Scherm -->
+    <!-- Hoofd Avatar Stage -->
+    <div class="avatar-stage" id="avatar-stage">
+      <div id="avatar-svg-container"></div>
+    </div>
+
+    <!-- Gereedschap Toolbox -->
+    <div class="toolbox">
+      <div class="tool-row" id="accessories-row">
+        <!-- Wordt dynamisch gevuld met accessoires -->
+      </div>
+      <div class="tool-row" id="paints-row">
+        <button class="tool-btn paint-red" onclick="applyPaint('red')">🔴 Rood</button>
+        <button class="tool-btn paint-blue" onclick="applyPaint('blue')">🔵 Blauw</button>
+        <button class="tool-btn paint-yellow" onclick="applyPaint('yellow')">🟡 Geel</button>
+        <button class="tool-btn wash-btn" onclick="washAvatar()">💧 Was</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win Overlay -->
   <div class="win-overlay" id="win-overlay">
     <div class="win-box">
       <h2 id="win-title">SCHITTEREND!</h2>
-      <p id="win-text">Puzzel opgelost!</p>
+      <p id="win-text">Perfecte make-over!</p>
       <button class="btn-next" onclick="nextLevel()">Volgende Level →</button>
     </div>
   </div>
@@ -271,7 +349,7 @@
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
       gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -280,15 +358,47 @@
     } catch(e) {}
   }
 
+  // Spelstatus & State
   let currentLevel = 1;
-  let maxUnlocked = parseInt(localStorage.getItem('selina_puzzles_v2')) || 1;
+  let maxUnlocked = parseInt(localStorage.getItem('selina_makeover_unlocked')) || 1;
+
+  // Huidige avatar state: kleuren per onderdeel + actieve accessoires
+  let avatarState = {
+    skin: '#fde2e4',
+    hair: '#8d5524',
+    glasses: null, // kleur of null
+    hat: null,     // kleur of null
+    equippedGlasses: false,
+    equippedHat: false
+  };
+
+  let targetState = {};
 
   const levels = [
-    { color: "#2b1055", name: "Level 1", instruction: "Activeer alle 4 tegels tot ze oplichten.", init: initLevel1 },
-    { color: "#0f4c5c", name: "Level 2", instruction: "Tik op de getallen van 1 tot 4 in de juiste volgorde.", init: initLevel2 },
-    { color: "#560bad", name: "Level 3", instruction: "Geef de kat alle 3 de visjes.", init: initLevel3 },
-    { color: "#3a0ca3", name: "Level 4", instruction: "Zet alle 4 de lampen tegelijk aan!", init: initLevel4 },
-    { color: "#f72585", name: "Level 5", instruction: "Laat de gouden ster 5 keer stralen.", init: initLevel5 }
+    { 
+      name: "Level 1: Blauwe Bril", 
+      instruction: "Geef Selina een blauwe bril!",
+      target: { skin: '#fde2e4', hair: '#8d5524', glasses: '#1d3557', hat: null, equippedGlasses: true, equippedHat: false },
+      tools: ['glasses']
+    },
+    { 
+      name: "Level 2: Gele Pet", 
+      instruction: "Zet een gele pet op haar hoofd.",
+      target: { skin: '#fde2e4', hair: '#8d5524', glasses: null, hat: '#ffb703', equippedGlasses: false, equippedHat: true },
+      tools: ['hat']
+    },
+    { 
+      name: "Level 3: Gelaagd Werk", 
+      instruction: "Bril rood, pet blauw! Denk aan de volgorde.",
+      target: { skin: '#fde2e4', hair: '#8d5524', glasses: '#e63946', hat: '#1d3557', equippedGlasses: true, equippedHat: true },
+      tools: ['glasses', 'hat']
+    },
+    { 
+      name: "Level 4: Volledige Make-over", 
+      instruction: "Pet geel, gezicht en bril blauw!",
+      target: { skin: '#1d3557', hair: '#8d5524', glasses: '#1d3557', hat: '#ffb703', equippedGlasses: true, equippedHat: true },
+      tools: ['glasses', 'hat']
+    }
   ];
 
   function renderMenu() {
@@ -313,16 +423,14 @@
     document.getElementById('win-overlay').classList.remove('show');
     
     const lvl = levels[num - 1];
-    document.getElementById('game-container').style.background = lvl.color;
-    document.getElementById('level-title').textContent = `Level ${num}`;
+    document.getElementById('level-title').textContent = lvl.name;
     
-    const area = document.getElementById('puzzle-area');
-    area.innerHTML = `
-      <div class="instruction">${lvl.instruction}</div>
-      <div id="puzzle-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; width:100%;"></div>
-    `;
-    
-    lvl.init();
+    // Reset avatar naar basis
+    avatarState = { skin: '#fde2e4', hair: '#8d5524', glasses: null, hat: null, equippedGlasses: false, equippedHat: false };
+    targetState = JSON.parse(JSON.stringify(lvl.target));
+
+    setupToolbox(lvl.tools);
+    updateDisplays();
   }
 
   function returnToMenu() {
@@ -330,29 +438,158 @@
     renderMenu();
   }
 
-  function resetCurrentLevel() {
+  function resetLevel() {
     startLevel(currentLevel);
   }
 
-  function winLevel() {
-    playTone(523.25, 'triangle', 0.1);
-    setTimeout(() => playTone(659.25, 'triangle', 0.1), 100);
-    setTimeout(() => playTone(783.99, 'triangle', 0.25), 200);
-    
-    if (currentLevel >= maxUnlocked && currentLevel < levels.length) {
-      maxUnlocked = currentLevel + 1;
-      localStorage.setItem('selina_puzzles_v2', maxUnlocked);
+  function setupToolbox(tools) {
+    const row = document.getElementById('accessories-row');
+    row.innerHTML = '';
+    tools.forEach(tool => {
+      const btn = document.createElement('button');
+      btn.className = 'tool-btn';
+      if (tool === 'glasses') {
+        btn.innerHTML = avatarState.equippedGlasses ? '👓 Bril Af' : '👓 Bril Op';
+        btn.onclick = toggleGlasses;
+      } else if (tool === 'hat') {
+        btn.innerHTML = avatarState.equippedHat ? '🧢 Pet Af' : '🧢 Pet Op';
+        btn.onclick = toggleHat;
+      }
+      row.appendChild(btn);
+    });
+  }
+
+  function toggleGlasses() {
+    playTone(450);
+    avatarState.equippedGlasses = !avatarState.equippedGlasses;
+    if (avatarState.equippedGlasses && !avatarState.glasses) {
+      avatarState.glasses = '#e63946'; // standaardkleur bij opzetten
     }
+    setupToolbox(levels[currentLevel - 1].tools);
+    updateDisplays();
+    checkWin();
+  }
+
+  function toggleHat() {
+    playTone(500);
+    avatarState.equippedHat = !avatarState.equippedHat;
+    if (avatarState.equippedHat && !avatarState.hat) {
+      avatarState.hat = '#ffb703'; // standaardkleur bij opzetten
+    }
+    setupToolbox(levels[currentLevel - 1].tools);
+    updateDisplays();
+    checkWin();
+  }
+
+  function applyPaint(colorHexCode) {
+    playTone(600);
+    const hex = colorHexCode === 'red' ? '#e63946' : colorHexCode === 'blue' ? '#1d3557' : '#ffb703';
     
-    if (currentLevel === levels.length) {
-      document.getElementById('win-title').textContent = "GEFELICITEERD! 🏆";
-      document.getElementById('win-text').textContent = "Je hebt alle puzzels glansrijk opgelost!";
+    // Verfregel à la Factory Balls / Boo:
+    // Wat niet bedekt is (of zichtbaar is bovenop) krijgt de verfkleur!
+    if (avatarState.equippedHat) {
+      avatarState.hat = hex;
+    } else if (avatarState.equippedGlasses) {
+      avatarState.glasses = hex;
     } else {
-      document.getElementById('win-title').textContent = "GEWELDIG!";
-      document.getElementById('win-text').textContent = "Puzzel met success voltooid!";
+      avatarState.skin = hex;
     }
-    
-    document.getElementById('win-overlay').classList.add('show');
+
+    animateStage();
+    updateDisplays();
+    checkWin();
+  }
+
+  function washAvatar() {
+    playTone(300, 'sawtooth', 0.15);
+    avatarState.skin = '#fde2e4';
+    avatarState.glasses = avatarState.equippedGlasses ? '#e63946' : null;
+    avatarState.hat = avatarState.equippedHat ? '#ffb703' : null;
+    animateStage();
+    updateDisplays();
+  }
+
+  function animateStage() {
+    const stage = document.getElementById('avatar-stage');
+    stage.classList.add('pulse');
+    setTimeout(() => stage.classList.remove('pulse'), 200);
+  }
+
+  // Genereer scherpe SVG vector van Selina's gezicht en accessoires
+  function getAvatarSVG(state) {
+    return `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Achtergrond haar / staartje -->
+        <circle cx="50" cy="55" r="28" fill="${state.hair}"/>
+        <path d="M 68 50 Q 85 55 80 75 Q 75 80 70 70 Z" fill="${state.hair}"/>
+
+        <!-- Hoofd / Huid -->
+        <circle cx="50" cy="52" r="22" fill="${state.skin}"/>
+
+        <!-- Ogen -->
+        <circle cx="42" cy="50" r="2.5" fill="#111"/>
+        <circle cx="58" cy="50" r="2.5" fill="#111"/>
+
+        <!-- Glimlach -->
+        <path d="M 45 60 Q 50 65 55 60" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Bril (indien aan) -->
+        ${state.equippedGlasses ? `
+          <g transform="translate(50, 50)">
+            <rect x="-18" y="-8" width="16" height="12" rx="3" fill="none" stroke="${state.glasses || '#111'}" stroke-width="3"/>
+            <rect x="2" y="-8" width="16" height="12" rx="3" fill="none" stroke="${state.glasses || '#111'}" stroke-width="3"/>
+            <line x1="-2" y1="-2" x2="2" y2="-2" stroke="${state.glasses || '#111'}" stroke-width="3"/>
+          </g>
+        ` : ''}
+
+        <!-- Pet / Hoed (indien aan) -->
+        ${state.equippedHat ? `
+          <g>
+            <path d="M 30 35 Q 50 20 70 35 Z" fill="${state.hat || '#ffb703'}"/>
+            <rect x="25" y="33" width="50" height="6" rx="3" fill="${state.hat || '#ffb703'}"/>
+            <ellipse cx="60" cy="33" rx="18" ry="4" fill="${state.hat || '#ffb703'}"/>
+          </g>
+        ` : ''}
+      </svg>
+    `;
+  }
+
+  function updateDisplays() {
+    document.getElementById('avatar-svg-container').innerHTML = getAvatarSVG(avatarState);
+    document.getElementById('target-preview').innerHTML = `<div style="width:40px; height:40px;">${getAvatarSVG(targetState)}</div>`;
+    document.getElementById('current-preview').innerHTML = `<div style="width:40px; height:40px;">${getAvatarSVG(avatarState)}</div>`;
+  }
+
+  function checkWin() {
+    // Vergelijk state met target
+    if (
+      avatarState.skin === targetState.skin &&
+      avatarState.equippedGlasses === targetState.equippedGlasses &&
+      (!avatarState.equippedGlasses || avatarState.glasses === targetState.glasses) &&
+      avatarState.equippedHat === targetState.equippedHat &&
+      (!avatarState.equippedHat || avatarState.hat === targetState.hat)
+    ) {
+      playTone(523.25, 'triangle', 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.1), 100);
+      setTimeout(() => playTone(783.99, 'triangle', 0.3), 200);
+
+      if (currentLevel >= maxUnlocked && currentLevel < levels.length) {
+        maxUnlocked = currentLevel + 1;
+        localStorage.setItem('selina_makeover_unlocked', maxUnlocked);
+      }
+
+      if (currentLevel === levels.length) {
+        document.getElementById('win-title').textContent = "UITSPELER! 🏆";
+        document.getElementById('win-text').textContent = "Je hebt alle make-over puzzels gekraakt!";
+      } else {
+        document.getElementById('win-title').textContent = "GEWELDIG! 🎉";
+        document.getElementById('win-text').textContent = "Exact een match met het voorbeeld!";
+      }
+
+      setTimeout(() => {
+        document.getElementById('win-overlay').classList.add('show');
+      }, 400);
+    }
   }
 
   function nextLevel() {
@@ -363,166 +600,7 @@
     }
   }
 
-  // --- LEVEL IMPLEMENTATIES ---
-
-  // Level 1: Vier tegels aan
-  function initLevel1() {
-    const cont = document.getElementById('puzzle-content');
-    const grid = document.createElement('div');
-    grid.className = 'puzzle-grid';
-    grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-    
-    let states = [false, false, false, false];
-    
-    for(let i=0; i<4; i++) {
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      tile.onclick = () => {
-        playTone(320 + i * 60);
-        states[i] = !states[i];
-        if(states[i]) tile.classList.add('lit');
-        else tile.classList.remove('lit');
-        
-        if(states.every(s => s)) winLevel();
-      };
-      grid.appendChild(tile);
-    }
-    cont.appendChild(grid);
-  }
-
-  // Level 2: Volgorde 1 t/m 4
-  function initLevel2() {
-    const cont = document.getElementById('puzzle-content');
-    const grid = document.createElement('div');
-    grid.className = 'puzzle-grid';
-    grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-    
-    let currentStep = 1;
-    let numbers = [1, 2, 3, 4].sort(() => Math.random() - 0.5);
-    
-    numbers.forEach(num => {
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      tile.textContent = num;
-      tile.style.color = '#fff';
-      tile.style.fontWeight = 'bold';
-      tile.onclick = () => {
-        if(num === currentStep) {
-          playTone(400 + currentStep * 120);
-          tile.classList.add('lit');
-          tile.style.color = '#0b0f19';
-          tile.style.pointerEvents = 'none';
-          currentStep++;
-          if(currentStep > 4) winLevel();
-        } else {
-          playTone(150, 'sawtooth', 0.2);
-          resetCurrentLevel();
-        }
-      };
-      grid.appendChild(tile);
-    });
-    cont.appendChild(grid);
-  }
-
-  // Level 3: Kat & Visjes
-  function initLevel3() {
-    const cont = document.getElementById('puzzle-content');
-    let fishesLeft = 3;
-    
-    const catBox = document.createElement('div');
-    catBox.style.fontSize = '4.5rem';
-    catBox.style.marginBottom = '30px';
-    catBox.textContent = '🐈';
-    cont.appendChild(catBox);
-    
-    const fishRow = document.createElement('div');
-    fishRow.style.display = 'flex';
-    fishRow.style.gap = '15px';
-    
-    for(let i=0; i<3; i++) {
-      const fish = document.createElement('div');
-      fish.className = 'tile';
-      fish.textContent = '🐟';
-      fish.onclick = () => {
-        playTone(650);
-        fish.style.opacity = '0';
-        fish.style.pointerEvents = 'none';
-        fishesLeft--;
-        catBox.textContent = '😺';
-        setTimeout(() => catBox.textContent = '🐈', 350);
-        if(fishesLeft === 0) setTimeout(winLevel, 400);
-      };
-      fishRow.appendChild(fish);
-    }
-    cont.appendChild(fishRow);
-  }
-
-  // Level 4: Werkende Lichtschakelaar-matrix (elke knop schakelt zichzelf én de buren)
-  function initLevel4() {
-    const cont = document.getElementById('puzzle-content');
-    const grid = document.createElement('div');
-    grid.className = 'puzzle-grid';
-    grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-    
-    // 4 tegels in een 2x2 grid. Als je er één indrukt, toggled hij en zijn directe buur.
-    let states = [false, false, false, false];
-    
-    // Associaties per knop in een 2x2 grid (index 0, 1, 2, 3)
-    const toggles = [
-      [0, 1, 2],    // knop 0 schakelt 0, 1, 2
-      [1, 0, 3],    // knop 1 schakelt 1, 0, 3
-      [2, 0, 3],    // knop 2 schakelt 2, 0, 3
-      [3, 1, 2]     // knop 3 schakelt 3, 1, 2
-    ];
-
-    const tiles = [];
-    for(let i=0; i<4; i++) {
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      const index = i;
-      tile.onclick = () => {
-        playTone(380);
-        toggles[index].forEach(idx => {
-          states[idx] = !states[idx];
-          if(states[idx]) tiles[idx].classList.add('lit');
-          else tiles[idx].classList.remove('lit');
-        });
-
-        if(states.every(s => s)) {
-          winLevel();
-        }
-      };
-      tiles.push(tile);
-      grid.appendChild(tile);
-    }
-    cont.appendChild(grid);
-  }
-
-  // Level 5: Gouden Ster tappen
-  function initLevel5() {
-    const cont = document.getElementById('puzzle-content');
-    const star = document.createElement('div');
-    star.style.fontSize = '4rem';
-    star.style.cursor = 'pointer';
-    star.style.padding = '30px';
-    star.style.transition = 'transform 0.15s ease';
-    star.textContent = '⭐';
-    
-    let taps = 0;
-    star.onclick = () => {
-      taps++;
-      playTone(450 + taps * 90);
-      star.style.transform = `scale(${1 + taps * 0.15}) rotate(${taps * 30}deg)`;
-      if(taps >= 5) {
-        star.textContent = '🏆';
-        setTimeout(winLevel, 450);
-      }
-    };
-    cont.appendChild(star);
-  }
-
   renderMenu();
 </script>
 </body>
 </html>
-
