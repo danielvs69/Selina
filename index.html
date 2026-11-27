@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Selina's World</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="player-badge" onclick="openWardrobe()">
+        <div id="mini-avatar-preview" class="mini-avatar"></div>
+        <div>
+          <strong>Selina's World</strong>
+          <span class="sub-tag" id="current-outfit-label">Sportieve Selina</span>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="pill" title="Kattensnoepjes">🐟 <strong id="treats-count">0</strong></span>
+        <button class="btn-wardrobe" onclick="openWardrobe()">🎒 Outfits</button>
+      </div>
+    </header>
+
+    <main id="screen-map" class="screen active">
+      <div class="map-header">
+        <h1>Selina's World</h1>
+        <p>Ontdek de eilanden en verdien outfits!</p>
+      </div>
+
+      <div class="fantasy-map">
+        <div class="island-wrapper" style="bottom: 45px; left: 16%;">
+          <div class="floating-island"></div>
+          <button class="map-node unlocked" onclick="openLevelIntro(1)">
+            <span class="node-icon">🤸🏽‍♀️</span>
+            <span class="node-label">1. De Zwevende Trampoline</span>
+            <span class="node-star" id="star-1">⭐</span>
+          </button>
+        </div>
+
+        <button class="cloud-bank cloud-1" onclick="tapCloud('Een paarse onweerswolk met zacht geknor...')">
+          ☁️✨☁️
+          <span class="cloud-hint">Onbekend Gebied</span>
+        </button>
+
+        <button class="cloud-bank cloud-2" onclick="tapCloud('Achter deze gouden wolk klinkt geritsel van veren en bladeren...')">
+          ☁️🦉☁️
+          <span class="cloud-hint">Verborgen in de mist</span>
+        </button>
+
+        <button class="cloud-bank cloud-3" onclick="tapCloud('Een pikzwarte wolk waar twee gele kattenogen uit gluren!')">
+          ☁️👀☁️
+          <span class="cloud-hint">Geheim Mysterie</span>
+        </button>
+
+        <button class="cloud-bank cloud-4" onclick="tapCloud('Hier zweeft een eiland vol verfspetters en geheime tunnels!')">
+          ☁️🌈☁️
+          <span class="cloud-hint">Nog te ontdekken</span>
+        </button>
+      </div>
+
+      <button class="squirrel-chat-btn" onclick="talkToSquirrel()">
+        🐿️⚡ Klets met Knetter de Eekhoorn!
+      </button>
+    </main>
+
+    <section id="screen-level1" class="screen">
+      <div class="level-hud">
+        <button class="btn-hud" onclick="exitLevel()">⬅️ Kaart</button>
+        <div class="hud-center">
+          <span>Punten: <strong id="lvl1-score">0</strong> / 150</span>
+          <span id="combo-display" class="combo-badge"></span>
+        </div>
+        <button class="btn-hud" onclick="showControlsHelp()">❓</button>
+      </div>
+
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="touch-controls">
+        <button id="btn-left" class="ctrl-btn">⬅️</button>
+        <button id="btn-flip" class="ctrl-btn flip-btn">🔄 SALTO!</button>
+        <button id="btn-right" class="ctrl-btn">➡️</button>
+      </div>
+    </section>
+
+    <div id="wardrobe-overlay" class="overlay hidden">
+      <div class="modal-box wardrobe-box">
+        <div class="modal-header">
+          <h2>🎒 Outfits & Gadgets</h2>
+          <button class="btn-close" onclick="closeWardrobe()">✖</button>
+        </div>
+
+        <div class="wardrobe-stage">
+          <div id="wardrobe-avatar-display"></div>
+          <p id="outfit-power-desc" class="power-tag">Kracht: Super-lenige Salto's!</p>
+        </div>
+
+        <h3>Selina's Outfits</h3>
+        <div id="selina-outfits-list" class="items-grid"></div>
+
+        <h3>Maine Coon Accessoires</h3>
+        <div id="cat-outfits-list" class="items-grid"></div>
+      </div>
+    </div>
+
+    <div id="dialog-overlay" class="overlay hidden">
+      <div class="modal-box dialog-box">
+        <div id="dialog-avatar" class="dialog-avatar">🐿️</div>
+        <h2 id="dialog-speaker">Knetter de Eekhoorn</h2>
+        <p id="dialog-text">Tekst hier...</p>
+        <div id="dialog-actions" class="dialog-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="avatars.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
