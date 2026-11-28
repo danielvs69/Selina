@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Selina's Boo</title>
+  <title>Talking Selina</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="selina-icon.png">
-  <meta name="theme-color" content="#f5dec9">
+  <meta name="theme-color" content="#2b3147">
   <style>
     * {
       box-sizing: border-box;
@@ -14,48 +14,54 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     body {
-      background: #1e191a;
+      background: #141724;
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    #game-container {
+    #app {
       width: 100%;
-      max-width: 900px;
+      max-width: 480px;
       height: 100vh;
-      max-height: 540px;
-      background: #f5dec9;
+      max-height: 900px;
+      background: linear-gradient(180deg, #4cc9f0 0%, #4361ee 55%, #3a0ca3 100%);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
+      transition: background 0.6s ease;
+    }
+    #app.night-mode {
+      background: linear-gradient(180deg, #1b1f3b 0%, #101326 60%, #090b17 100%);
     }
 
-    /* Startscherm: alleen haar portret om te klikken */
+    /* Startscherm */
     #start-screen {
       position: absolute;
       inset: 0;
-      background: #f5dec9;
+      background: radial-gradient(circle at 50% 40%, #3a0ca3 0%, #141724 85%);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      z-index: 50;
+      z-index: 100;
       transition: opacity 0.3s ease;
     }
     .start-circle {
       width: 210px;
       height: 210px;
       border-radius: 50%;
+      border: 6px solid #ffca3a;
       overflow: hidden;
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(61, 44, 46, 0.25);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 0 10px rgba(255,202,58,0.2);
       transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       background: #fff;
     }
@@ -63,7 +69,7 @@
       transform: scale(1.06);
     }
     .start-circle:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
     .start-circle img {
       width: 100%;
@@ -72,668 +78,648 @@
     }
     .version-tag {
       position: absolute;
-      bottom: 12px;
-      right: 16px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: rgba(61, 44, 46, 0.45);
-    }
-
-    /* Terugknop linksboven */
-    .back-btn {
-      position: absolute;
-      top: 18px;
-      left: 18px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #000;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 30;
-      transition: transform 0.1s;
-    }
-    .back-btn:active {
-      transform: scale(0.9);
-    }
-    .back-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: #fff;
-      margin-right: 2px;
-    }
-
-    /* Reset / Was knopje rechtsboven */
-    .wash-btn {
-      position: absolute;
-      top: 18px;
+      bottom: 14px;
       right: 18px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(61, 44, 46, 0.12);
-      border: none;
-      cursor: pointer;
-      font-size: 1.2rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 30;
-    }
-    .wash-btn:active {
-      transform: scale(0.9);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.45);
     }
 
-    /* Level bolletjes midden boven */
-    .level-dots {
-      position: absolute;
-      top: 26px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 10px;
-      z-index: 30;
-    }
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: rgba(61, 44, 46, 0.2);
-      cursor: pointer;
-      transition: transform 0.15s, background 0.15s;
-    }
-    .dot.active {
-      background: #3d2c2e;
-      transform: scale(1.25);
-    }
-    .dot.done {
-      background: #6a8d39;
-    }
-
-    /* De Boo Scène */
-    #scene {
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    /* Het grote hoofd van Selina in het midden */
-    #selina-main {
-      position: absolute;
-      top: 42%;
-      left: 46%;
-      transform: translate(-50%, -50%);
-      width: 165px;
-      height: 165px;
-      z-index: 15;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-      pointer-events: none;
-    }
-    #selina-main.dipping {
-      transform: translate(-50%, 18%) scale(0.92);
-    }
-
-    /* Interactieve accessoires op de grafstenen */
-    .prop-item {
-      position: absolute;
-      cursor: pointer;
-      z-index: 18;
-      transition: transform 0.15s ease, opacity 0.2s;
-    }
-    .prop-item:hover {
-      transform: scale(1.08);
-    }
-    .prop-item.used {
-      opacity: 0.28;
-    }
-
-    /* Ketels onderaan */
-    .cauldrons-row {
-      position: absolute;
-      bottom: 18px;
-      left: 45%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      z-index: 25;
-    }
-    .cauldron-btn {
-      width: 84px;
-      height: 68px;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.1s;
-    }
-    .cauldron-btn:active {
-      transform: translateY(4px) scale(0.96);
-    }
-
-    /* Het DOEL rechtsonder op de grijze sokkel */
-    #target-pedestal {
-      position: absolute;
-      bottom: 24px;
-      right: 42px;
-      width: 96px;
-      height: 115px;
-      z-index: 20;
+    /* Top bar: Verzorgings-balkjes (Tamagotchi stijl) */
+    .top-hud {
+      padding: 16px 18px 8px;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: flex-end;
     }
-    #target-avatar {
-      width: 68px;
-      height: 68px;
-      margin-bottom: -6px;
-      z-index: 2;
+    .status-badge {
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid rgba(255,255,255,0.15);
     }
-    .pedestal-base {
-      width: 78px;
-      height: 22px;
-      background: #9c9288;
-      border-radius: 50% / 35%;
-      box-shadow: inset 0 -6px 0 #7c736b;
-      z-index: 1;
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-pill {
+      background: rgba(0,0,0,0.3);
+      border-radius: 14px;
+      padding: 6px 8px;
+      border: 2px solid rgba(255,255,255,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s ease;
     }
 
-    /* Win animatie */
-    #win-banner {
+    /* Midden: Selina Avatar Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Spraakwolkje / Luister-indicator */
+    #speech-bubble {
+      background: #ffffff;
+      color: #141724;
+      padding: 10px 18px;
+      border-radius: 22px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      max-width: 80%;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      margin-bottom: 18px;
+      position: relative;
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+    }
+    #speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    #speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent;
+    }
+
+    /* Interactief Hoofd */
+    #avatar-wrapper {
+      width: 245px;
+      height: 245px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #avatar-wrapper:active {
+      transform: scale(0.93);
+    }
+    .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 7px solid #ffca3a;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      background: #fff;
+      position: relative;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.15s ease;
+    }
+
+    /* Animaties voor Talking Tom effecten */
+    @keyframes talkBounce {
+      0%, 100% { transform: scale(1, 1); }
+      25% { transform: scale(1.06, 0.94); }
+      50% { transform: scale(0.96, 1.05); }
+      75% { transform: scale(1.04, 0.97); }
+    }
+    .talking {
+      animation: talkBounce 0.28s infinite ease-in-out;
+    }
+
+    @keyframes happyWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-7deg) scale(1.05); }
+      50% { transform: rotate(7deg) scale(1.05); }
+      75% { transform: rotate(-4deg) scale(1.03); }
+    }
+    .wiggling {
+      animation: happyWiggle 0.45s ease-in-out;
+    }
+
+    @keyframes eatChomp {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.14, 0.88); }
+      60% { transform: scale(0.92, 1.1); }
+    }
+    .eating {
+      animation: eatChomp 0.4s ease-in-out 2;
+    }
+
+    /* Slaap Zzz overlay */
+    #sleep-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(245, 222, 201, 0.85);
+      background: rgba(15, 20, 45, 0.55);
+      border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 40;
+      font-size: 2.5rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s;
+      transition: opacity 0.4s;
     }
-    #win-banner.show {
+    #sleep-overlay.asleep {
       opacity: 1;
-      pointer-events: auto;
     }
-    .next-arrow {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      background: #3d2c2e;
-      color: #f5dec9;
+
+    /* Floating emoji reacties (hartjes, sterren, eten) */
+    .floating-emoji {
+      position: absolute;
+      font-size: 2.2rem;
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+      z-index: 30;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-90px) scale(1.3); }
+    }
+
+    /* Onderste Actieknoppen (Talking Tom Dock) */
+    .bottom-dock {
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid rgba(255,255,255,0.12);
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 20;
+    }
+
+    /* Tekst-input voor als microfoon niet gebruikt wordt */
+    .say-row {
+      display: flex;
+      gap: 8px;
+    }
+    .say-input {
+      flex: 1;
+      background: rgba(255,255,255,0.92);
       border: none;
-      font-size: 2.4rem;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      transition: transform 0.15s;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #141724;
+      outline: none;
     }
-    .next-arrow:hover {
-      transform: scale(1.08);
+    .say-btn {
+      background: #ffca3a;
+      color: #141724;
+      border: none;
+      border-radius: 16px;
+      padding: 0 16px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #c99a18;
+    }
+    .say-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #c99a18;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .tom-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3.5px solid #141724;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.65rem;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #141724, 0 8px 18px rgba(0,0,0,0.35);
+      transition: transform 0.1s;
+    }
+    .tom-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #141724;
+    }
+    .tom-btn.mic-btn {
+      width: 76px;
+      height: 76px;
+      font-size: 2rem;
+      background: #ff595e;
+      color: #fff;
+    }
+    .tom-btn.mic-btn.listening {
+      background: #8ac926;
+      animation: pulseMic 1s infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
     }
   </style>
 </head>
 <body>
 
-<div id="game-container">
+<div id="app">
 
-  <!-- STARTSCHERM: klik op Selina om te beginnen -->
+  <!-- STARTSCHERM: klik op Selina om te starten -->
   <div id="start-screen">
-    <div class="start-circle" onclick="startGame()">
+    <div class="start-circle" onclick="startApp()">
       <img src="selina.jpeg" alt="Selina">
     </div>
-    <div class="version-tag" id="version-label">v1.1</div>
+    <div class="version-tag" id="version-start">v1.2</div>
   </div>
 
-  <!-- NAVIGATIE -->
-  <button class="back-btn" onclick="backToStart()" title="Terug">
-    <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
-  </button>
-
-  <div class="level-dots" id="level-dots"></div>
-
-  <button class="wash-btn" onclick="resetCurrent()" title="Opnieuw">↺</button>
-
-  <!-- DE BOO SCÈNE -->
-  <div id="scene">
-    <svg viewBox="0 0 900 540" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" style="position:absolute; inset:0; pointer-events:none;">
-      <circle cx="415" cy="215" r="125" fill="#fbf0f5" />
-
-      <!-- Driehoekige bomen links -->
-      <g transform="translate(150, 410)">
-        <polygon points="0,-260 -38,0 38,0" fill="#c79e26"/>
-        <path d="M0,-260 L0,0 M0,-200 L-18,-175 M0,-170 L20,-145 M0,-140 L-24,-115 M0,-110 L26,-85 M0,-80 L-30,-55 M0,-50 L32,-25" stroke="#3d2c2e" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(205, 410)">
-        <polygon points="0,-220 -32,0 32,0" fill="#466948"/>
-        <path d="M0,-220 L0,0 M0,-160 L-16,-140 M0,-130 L18,-110 M0,-100 L-22,-80 M0,-70 L24,-50" stroke="#223623" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(260, 410)">
-        <polygon points="0,-290 -36,0 36,0" fill="#e8e2dc"/>
-        <path d="M0,-290 L0,0 M0,-220 L-18,-195 M0,-180 L20,-155 M0,-140 L-24,-115 M0,-100 L26,-75" stroke="#59504d" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(310, 410)">
-        <polygon points="0,-275 -38,0 38,0" fill="#822959"/>
-        <path d="M0,-275 L0,0 M0,-210 L-18,-185 M0,-170 L20,-145 M0,-130 L-24,-105 M0,-90 L26,-65" stroke="#3b1128" stroke-width="2.5"/>
-      </g>
-
-      <!-- Driehoekige bomen rechts -->
-      <g transform="translate(530, 410)">
-        <polygon points="0,-265 -36,0 36,0" fill="#466948"/>
-        <path d="M0,-265 L0,0 M0,-200 L-18,-175 M0,-160 L20,-135 M0,-120 L-24,-95 M0,-80 L26,-55" stroke="#223623" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(680, 410)">
-        <polygon points="0,-250 -36,0 36,0" fill="#822959"/>
-        <path d="M0,-250 L0,0 M0,-190 L-18,-165 M0,-150 L20,-125 M0,-110 L-24,-85" stroke="#3b1128" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(740, 410)">
-        <polygon points="0,-190 -28,0 28,0" fill="#466948"/>
-        <path d="M0,-190 L0,0 M0,-130 L-14,-110 M0,-100 L16,-80" stroke="#223623" stroke-width="2.5"/>
-      </g>
-      <g transform="translate(795, 410)">
-        <polygon points="0,-235 -32,0 32,0" fill="#e8e2dc"/>
-        <path d="M0,-235 L0,0 M0,-170 L-16,-150 M0,-130 L18,-110 M0,-90 L-20,-70" stroke="#59504d" stroke-width="2.5"/>
-      </g>
-
-      <!-- Grafstenen -->
-      <rect x="235" y="295" width="66" height="115" rx="4" fill="#9c938c" transform="rotate(-4 268 350)"/>
-      <rect x="335" y="315" width="68" height="95" rx="4" fill="#b8aea6" transform="rotate(-3 369 360)"/>
-      <path d="M412,410 L412,335 A34,34 0 0,1 480,335 L480,410 Z" fill="#c7bdb5"/>
-      <rect x="495" y="310" width="66" height="100" rx="4" fill="#9c938c" transform="rotate(6 528 360)"/>
-      <rect x="570" y="240" width="76" height="170" rx="4" fill="#c7bdb5" transform="rotate(14 608 325)"/>
-      <path d="M645,410 L645,305 A38,38 0 0,1 721,305 L721,410 Z" fill="#9c938c"/>
-
-      <!-- Het Boo-spookje achter de rechter grafsteen -->
-      <g transform="translate(715, 295) rotate(12)">
-        <path d="M-26,75 L-26,0 A26,26 0 0,1 26,0 L26,75 Q13,65 0,75 Q-13,65 -26,75 Z" fill="#ffffff"/>
-        <circle cx="-8" cy="-2" r="4.5" fill="#1e191a"/>
-        <circle cx="8" cy="-4" r="4.5" fill="#1e191a"/>
-      </g>
-
-      <!-- Donkere grondplaat -->
-      <rect x="0" y="410" width="900" height="130" fill="#463333"/>
-    </svg>
-
-    <!-- Klikbare Piratenhoed op linker grafsteen -->
-    <div id="prop-hat" class="prop-item" style="top: 235px; left: 222px; width: 95px; height: 75px;" onclick="toggleProp('hat')">
-      <svg viewBox="0 0 120 90" width="100%" height="100%">
-        <g transform="translate(60, 55) rotate(-14)">
-          <path d="M-52,10 Q0,-8 52,10 Q38,22 0,20 Q-38,22 -52,10 Z" fill="#181517"/>
-          <path d="M-32,8 C-28,-28 28,-28 32,8 Z" fill="#242023"/>
-          <circle cx="0" cy="-8" r="7" fill="#f5dec9"/>
-          <path d="M-9,-3 L9,4 M9,-3 L-9,4" stroke="#f5dec9" stroke-width="2.5" stroke-linecap="round"/>
-        </g>
-      </svg>
+  <!-- BOVENSTE TAMAGOTCHI STATUS BALK -->
+  <div class="top-hud">
+    <div class="header-row">
+      <div class="status-badge" id="mood-badge">😊 Blij</div>
+      <div class="status-badge" id="version-hud">v1.2</div>
     </div>
-
-    <!-- Klikbare Linker Ooglap op middelste grafsteen -->
-    <div id="prop-leftPatch" class="prop-item" style="top: 325px; left: 345px; width: 65px; height: 50px;" onclick="toggleProp('leftPatch')">
-      <svg viewBox="0 0 80 60" width="100%" height="100%">
-        <line x1="5" y1="45" x2="75" y2="12" stroke="#181517" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="40" cy="30" rx="16" ry="12" transform="rotate(-24 40 30)" fill="#181517"/>
-      </svg>
-    </div>
-
-    <!-- Klikbare Rechter Ooglap op rechter grafsteen -->
-    <div id="prop-rightPatch" class="prop-item" style="top: 325px; left: 488px; width: 65px; height: 50px;" onclick="toggleProp('rightPatch')">
-      <svg viewBox="0 0 80 60" width="100%" height="100%">
-        <line x1="5" y1="12" x2="75" y2="45" stroke="#181517" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="40" cy="30" rx="16" ry="12" transform="rotate(24 40 30)" fill="#181517"/>
-      </svg>
-    </div>
-
-    <!-- HET HOOFD VAN SELINA -->
-    <div id="selina-main"></div>
-
-    <!-- DE 5 VERFKETELS ONDERAAN -->
-    <div class="cauldrons-row" id="cauldrons-row"></div>
-
-    <!-- RECHTSONDER: HET DOEL OP DE SOKKEL -->
-    <div id="target-pedestal">
-      <div id="target-avatar"></div>
-      <div class="pedestal-base"></div>
+    <div class="bars-grid">
+      <div class="stat-pill">
+        <div class="stat-label"><span>🍕 Honger</span><span id="val-food">85%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-food" style="width:85%; background:#ff924c;"></div></div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label"><span>💖 Liefde</span><span id="val-love">90%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-love" style="width:90%; background:#ff595e;"></div></div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label"><span>⚡ Energie</span><span id="val-energy">80%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-energy" style="width:80%; background:#ffca3a;"></div></div>
+      </div>
     </div>
   </div>
 
-  <!-- LEVEL GEHAALD SCHERM -->
-  <div id="win-banner">
-    <button class="next-arrow" onclick="nextLevel()">➔</button>
+  <!-- MIDDEN: TALKING SELINA STAGE -->
+  <div class="stage">
+    <div id="speech-bubble">Hoi! Zeg maar iets!</div>
+
+    <div id="avatar-wrapper" onclick="petSelina(event)">
+      <div class="avatar-circle" id="avatar-circle">
+        <img src="selina.jpeg" alt="Selina" id="selina-img">
+        <div id="sleep-overlay">💤</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONDERSTE DOCK: TALKING TOM KNOPPEN -->
+  <div class="bottom-dock">
+    <div class="say-row">
+      <input type="text" class="say-input" id="text-to-repeat" placeholder="Typ iets om na te praten..." onkeypress="if(event.key==='Enter') speakInput()">
+      <button class="say-btn" onclick="speakInput()">🗣️</button>
+    </div>
+
+    <div class="actions-row">
+      <!-- Eten geven -->
+      <button class="tom-btn" style="background:#ff924c;" onclick="feedSelina()" title="Eten geven">
+        🍓
+      </button>
+
+      <!-- Microfoon: praat terug met piepstemmetje -->
+      <button class="tom-btn mic-btn" id="mic-btn" onclick="toggleListening()" title="Praat tegen mij!">
+        🎙️
+      </button>
+
+      <!-- Aaien / Kietelen -->
+      <button class="tom-btn" style="background:#ffca3a;" onclick="tickleSelina()" title="Kietelen">
+        🪶
+      </button>
+
+      <!-- Slapen / Licht uit -->
+      <button class="tom-btn" style="background:#4cc9f0;" onclick="toggleSleep()" title="Slapen">
+        🌙
+      </button>
+    </div>
   </div>
 
 </div>
 
 <script>
+  // Versie uitlezen uit version.json
   fetch('version.json')
     .then(r => r.json())
-    .then(d => { document.getElementById('version-label').textContent = d.version; })
+    .then(d => {
+      document.getElementById('version-start').textContent = d.version;
+      document.getElementById('version-hud').textContent = d.version;
+    })
     .catch(() => {});
 
+  // Tamagotchi status
+  let stats = {
+    food: 85,
+    love: 90,
+    energy: 80,
+    isSleeping: false
+  };
+
   let audioCtx = null;
-  function playPop(freq = 420) {
+  function playTone(freq, type = 'sine', dur = 0.14) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'sine';
+      osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.12);
+      osc.stop(audioCtx.currentTime + dur);
     } catch(e) {}
   }
 
-  const PAINTS = [
-    { id: 'white',  hex: '#ffffff' },
-    { id: 'yellow', hex: '#ffea00' },
-    { id: 'orange', hex: '#ff6600' },
-    { id: 'blue',   hex: '#19b5fe' },
-    { id: 'black',  hex: '#2b2627' }
-  ];
+  function startApp() {
+    playTone(523.25, 'triangle', 0.15);
+    const startEl = document.getElementById('start-screen');
+    startEl.style.opacity = '0';
+    setTimeout(() => {
+      startEl.style.display = 'none';
+      repeatWithSqueakyVoice("Hoi! Zeg maar iets, dan praat ik je na!");
+    }, 300);
+  }
 
-  const LEVELS = [
-    {
-      target: {
-        baseColor: '#ff6600',
-        leftEyeColor: '#ff6600',
-        rightEyeColor: '#ff6600',
-        foreheadColor: '#ff6600',
-        hat: true, hatColor: '#2b2627',
-        leftPatch: false, leftPatchColor: '#2b2627',
-        rightPatch: false, rightPatchColor: '#2b2627'
-      }
-    },
-    {
-      target: {
-        baseColor: '#ffea00',
-        leftEyeColor: null,
-        rightEyeColor: '#ffea00',
-        foreheadColor: '#ffea00',
-        hat: false, hatColor: '#2b2627',
-        leftPatch: false, leftPatchColor: '#2b2627',
-        rightPatch: false, rightPatchColor: '#2b2627'
-      }
-    },
-    {
-      target: {
-        baseColor: '#19b5fe',
-        leftEyeColor: '#19b5fe',
-        rightEyeColor: '#19b5fe',
-        foreheadColor: '#19b5fe',
-        hat: true, hatColor: '#ffffff',
-        leftPatch: true, leftPatchColor: '#ffea00',
-        rightPatch: true, rightPatchColor: '#ffea00'
-      }
-    },
-    {
-      target: {
-        baseColor: '#ff6600',
-        leftEyeColor: '#19b5fe',
-        rightEyeColor: '#19b5fe',
-        foreheadColor: '#ff6600',
-        hat: false, hatColor: '#2b2627',
-        leftPatch: false, leftPatchColor: '#2b2627',
-        rightPatch: false, rightPatchColor: '#2b2627'
-      }
-    },
-    {
-      target: {
-        baseColor: '#19b5fe',
-        leftEyeColor: '#19b5fe',
-        rightEyeColor: '#19b5fe',
-        foreheadColor: '#ffea00',
-        hat: false, hatColor: '#2b2627',
-        leftPatch: false, leftPatchColor: '#2b2627',
-        rightPatch: false, rightPatchColor: '#2b2627'
-      }
-    },
-    {
-      target: {
-        baseColor: '#19b5fe',
-        leftEyeColor: '#ff6600',
-        rightEyeColor: '#ffea00',
-        foreheadColor: '#ffffff',
-        hat: true, hatColor: '#2b2627',
-        leftPatch: false, leftPatchColor: '#2b2627',
-        rightPatch: false, rightPatchColor: '#2b2627'
-      }
+  function updateBars() {
+    stats.food = Math.max(0, Math.min(100, stats.food));
+    stats.love = Math.max(0, Math.min(100, stats.love));
+    stats.energy = Math.max(0, Math.min(100, stats.energy));
+
+    document.getElementById('bar-food').style.width = stats.food + '%';
+    document.getElementById('val-food').textContent = stats.food + '%';
+
+    document.getElementById('bar-love').style.width = stats.love + '%';
+    document.getElementById('val-love').textContent = stats.love + '%';
+
+    document.getElementById('bar-energy').style.width = stats.energy + '%';
+    document.getElementById('val-energy').textContent = stats.energy + '%';
+
+    const moodEl = document.getElementById('mood-badge');
+    if (stats.isSleeping) {
+      moodEl.textContent = '😴 Slaapt...';
+    } else if (stats.food < 30) {
+      moodEl.textContent = '😋 Trek!';
+    } else if (stats.energy < 25) {
+      moodEl.textContent = '🥱 Moe';
+    } else {
+      moodEl.textContent = '😊 Super blij!';
     }
-  ];
+  }
 
-  let currentLvl = 0;
-  let completed = JSON.parse(localStorage.getItem('selina_boo_v2_done') || '[]');
-  let state = {};
+  function spawnEmoji(emoji, x, y) {
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.textContent = emoji;
+    el.style.left = (x || window.innerWidth / 2 - 15) + 'px';
+    el.style.top = (y || window.innerHeight / 2 - 40) + 'px';
+    document.getElementById('app').appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
 
-  function freshState() {
-    return {
-      baseColor: null,
-      leftEyeColor: null,
-      rightEyeColor: null,
-      foreheadColor: null,
-      hat: false,
-      hatColor: '#2b2627',
-      leftPatch: false,
-      leftPatchColor: '#2b2627',
-      rightPatch: false,
-      rightPatchColor: '#2b2627'
+  function showBubble(text, duration = 3500) {
+    const b = document.getElementById('speech-bubble');
+    b.textContent = text;
+    b.classList.add('visible');
+    clearTimeout(b._timer);
+    b._timer = setTimeout(() => {
+      b.classList.remove('visible');
+    }, duration);
+  }
+
+  // TALKING TOM STEMMETJE (Hoge pitch + vrolijke snelheid via Web Speech API)
+  function repeatWithSqueakyVoice(text) {
+    if (!text || !text.trim()) return;
+    if (stats.isSleeping) toggleSleep();
+
+    showBubble(text, 4000);
+    const wrapper = document.getElementById('avatar-wrapper');
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'nl-NL';
+      utter.pitch = 1.85; // Echt hoog Talking Tom piepstemmetje!
+      utter.rate = 1.22;  // Iets sneller en speelser
+
+      utter.onstart = () => {
+        wrapper.classList.add('talking');
+      };
+      utter.onend = () => {
+        wrapper.classList.remove('talking');
+      };
+      utter.onerror = () => {
+        wrapper.classList.remove('talking');
+      };
+
+      window.speechSynthesis.speak(utter);
+    } else {
+      // Fallback animatie als browser geen TTS ondersteunt
+      wrapper.classList.add('talking');
+      setTimeout(() => wrapper.classList.remove('talking'), 1500);
+    }
+  }
+
+  function speakInput() {
+    const inp = document.getElementById('text-to-repeat');
+    const txt = inp.value.trim();
+    if (txt) {
+      repeatWithSqueakyVoice(txt);
+      inp.value = '';
+    }
+  }
+
+  // MICROFOON LUISTEREN (SpeechRecognition)
+  let recognition = null;
+  let isListening = false;
+
+  function toggleListening() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showBubble("Typ hieronder iets, dan praat ik het na!", 3000);
+      document.getElementById('text-to-repeat').focus();
+      return;
+    }
+
+    if (isListening && recognition) {
+      recognition.stop();
+      return;
+    }
+
+    if (stats.isSleeping) toggleSleep();
+
+    recognition = new SpeechRec();
+    recognition.lang = 'nl-NL';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    const micBtn = document.getElementById('mic-btn');
+
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('listening');
+      showBubble("👂 Ik luister...", 6000);
+      playTone(600, 'sine', 0.1);
     };
-  }
 
-  function startGame() {
-    playPop(520);
-    document.getElementById('start-screen').style.opacity = '0';
-    setTimeout(() => {
-      document.getElementById('start-screen').style.display = 'none';
-    }, 280);
-    initCauldrons();
-    loadLevel(currentLvl);
-  }
-
-  function backToStart() {
-    playPop(340);
-    const s = document.getElementById('start-screen');
-    s.style.display = 'flex';
-    setTimeout(() => { s.style.opacity = '1'; }, 10);
-  }
-
-  function initCauldrons() {
-    const row = document.getElementById('cauldrons-row');
-    row.innerHTML = '';
-    PAINTS.forEach(p => {
-      const btn = document.createElement('button');
-      btn.className = 'cauldron-btn';
-      btn.innerHTML = `
-        <svg viewBox="0 0 100 80" width="100%" height="100%">
-          <path d="M16,24 C8,45 14,74 50,74 C86,74 92,45 84,24 Z" fill="#2d2326"/>
-          <ellipse cx="50" cy="24" rx="38" ry="12" fill="#3b2e32"/>
-          <ellipse cx="50" cy="24" rx="31" ry="8.5" fill="${p.hex}"/>
-        </svg>
-      `;
-      btn.onclick = () => dipInPaint(p.hex);
-      row.appendChild(btn);
-    });
-  }
-
-  function loadLevel(idx) {
-    currentLvl = idx;
-    state = freshState();
-    document.getElementById('win-banner').classList.remove('show');
-    renderDots();
-    renderAll();
-  }
-
-  function resetCurrent() {
-    playPop(300);
-    state = freshState();
-    renderAll();
-  }
-
-  function renderDots() {
-    const wrap = document.getElementById('level-dots');
-    wrap.innerHTML = '';
-    LEVELS.forEach((_, i) => {
-      const d = document.createElement('div');
-      d.className = 'dot' + (i === currentLvl ? ' active' : '') + (completed.includes(i) ? ' done' : '');
-      d.onclick = () => { playPop(440); loadLevel(i); };
-      wrap.appendChild(d);
-    });
-  }
-
-  function toggleProp(prop) {
-    playPop(480);
-    if (prop === 'hat') {
-      state.hat = !state.hat;
-      if (state.hat) state.hatColor = '#2b2627';
-    } else if (prop === 'leftPatch') {
-      state.leftPatch = !state.leftPatch;
-      if (state.leftPatch) state.leftPatchColor = '#2b2627';
-    } else if (prop === 'rightPatch') {
-      state.rightPatch = !state.rightPatch;
-      if (state.rightPatch) state.rightPatchColor = '#2b2627';
-    }
-    renderAll();
-    checkWin();
-  }
-
-  function dipInPaint(hex) {
-    playPop(620);
-    const mainEl = document.getElementById('selina-main');
-    mainEl.classList.add('dipping');
-    setTimeout(() => mainEl.classList.remove('dipping'), 240);
-
-    state.baseColor = hex;
-
-    if (state.hat) {
-      state.hatColor = hex;
-    } else {
-      state.foreheadColor = hex;
-    }
-
-    if (state.leftPatch) {
-      state.leftPatchColor = hex;
-    } else {
-      state.leftEyeColor = hex;
-    }
-
-    if (state.rightPatch) {
-      state.rightPatchColor = hex;
-    } else {
-      state.rightEyeColor = hex;
-    }
-
-    setTimeout(() => {
-      renderAll();
-      checkWin();
-    }, 120);
-  }
-
-  function buildPortraitSVG(s, uid) {
-    return `
-      <svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible;">
-        <defs>
-          <clipPath id="head-clip-${uid}">
-            <circle cx="100" cy="105" r="78"/>
-          </clipPath>
-        </defs>
-
-        <g clip-path="url(#head-clip-${uid})">
-          <image href="selina.jpeg" x="18" y="22" width="164" height="166" preserveAspectRatio="xMidYMid slice"/>
-
-          ${s.baseColor ? `<rect x="0" y="0" width="200" height="200" fill="${s.baseColor}" opacity="0.52" style="mix-blend-mode:multiply;"/>` : ''}
-
-          ${s.foreheadColor !== s.baseColor ? `
-            <path d="M20,20 L180,20 L180,78 Q100,86 20,78 Z" fill="${s.foreheadColor || '#f7d3ba'}" opacity="${s.foreheadColor ? '0.68' : '0.85'}"/>
-          ` : ''}
-
-          ${s.leftEyeColor !== s.baseColor ? `
-            <circle cx="72" cy="106" r="21" fill="${s.leftEyeColor || '#f7d3ba'}" opacity="${s.leftEyeColor ? '0.78' : '0.9'}"/>
-            <circle cx="72" cy="106" r="5" fill="#1e191a"/>
-          ` : ''}
-
-          ${s.rightEyeColor !== s.baseColor ? `
-            <circle cx="128" cy="106" r="21" fill="${s.rightEyeColor || '#f7d3ba'}" opacity="${s.rightEyeColor ? '0.78' : '0.9'}"/>
-            <circle cx="128" cy="106" r="5" fill="#1e191a"/>
-          ` : ''}
-        </g>
-
-        <circle cx="100" cy="105" r="78" fill="none" stroke="#1e191a" stroke-width="4"/>
-
-        ${s.leftPatch ? `
-          <g>
-            <line x1="32" y1="84" x2="100" y2="106" stroke="#1e191a" stroke-width="4.5" stroke-linecap="round"/>
-            <ellipse cx="72" cy="106" rx="18" ry="14" fill="${s.leftPatchColor}" stroke="#1e191a" stroke-width="3.5"/>
-          </g>
-        ` : ''}
-
-        ${s.rightPatch ? `
-          <g>
-            <line x1="168" y1="84" x2="100" y2="106" stroke="#1e191a" stroke-width="4.5" stroke-linecap="round"/>
-            <ellipse cx="128" cy="106" rx="18" ry="14" fill="${s.rightPatchColor}" stroke="#1e191a" stroke-width="3.5"/>
-          </g>
-        ` : ''}
-
-        ${s.hat ? `
-          <g transform="translate(100, 36)">
-            <path d="M-68,12 Q0,-10 68,12 Q48,26 0,24 Q-48,26 -68,12 Z" fill="${s.hatColor}" stroke="#1e191a" stroke-width="3.5"/>
-            <path d="M-42,10 C-36,-34 36,-34 42,10 Z" fill="${s.hatColor}" stroke="#1e191a" stroke-width="3.5"/>
-            <circle cx="0" cy="-10" r="8" fill="#f5dec9" stroke="#1e191a" stroke-width="2"/>
-            <path d="M-10,-4 L10,4 M10,-4 L-10,4" stroke="#f5dec9" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-        ` : ''}
-      </svg>
-    `;
-  }
-
-  function renderAll() {
-    const target = LEVELS[currentLvl].target;
-    document.getElementById('selina-main').innerHTML = buildPortraitSVG(state, 'main');
-    document.getElementById('target-avatar').innerHTML = buildPortraitSVG(target, 'goal');
-
-    document.getElementById('prop-hat').classList.toggle('used', state.hat);
-    document.getElementById('prop-leftPatch').classList.toggle('used', state.leftPatch);
-    document.getElementById('prop-rightPatch').classList.toggle('used', state.rightPatch);
-  }
-
-  function checkWin() {
-    const t = LEVELS[currentLvl].target;
-    const isMatch =
-      state.baseColor === t.baseColor &&
-      state.leftEyeColor === t.leftEyeColor &&
-      state.rightEyeColor === t.rightEyeColor &&
-      state.foreheadColor === t.foreheadColor &&
-      state.hat === t.hat &&
-      (!t.hat || state.hatColor === t.hatColor) &&
-      state.leftPatch === t.leftPatch &&
-      (!t.leftPatch || state.leftPatchColor === t.leftPatchColor) &&
-      state.rightPatch === t.rightPatch &&
-      (!t.rightPatch || state.rightPatchColor === t.rightPatchColor);
-
-    if (isMatch) {
-      setTimeout(() => playPop(523), 100);
-      setTimeout(() => playPop(659), 200);
-      setTimeout(() => playPop(784), 300);
-
-      if (!completed.includes(currentLvl)) {
-        completed.push(currentLvl);
-        localStorage.setItem('selina_boo_v2_done', JSON.stringify(completed));
-      }
-      renderDots();
+    recognition.onresult = (event) => {
+      const spokenText = event.results[0][0].transcript;
       setTimeout(() => {
-        document.getElementById('win-banner').classList.add('show');
-      }, 450);
-    }
+        repeatWithSqueakyVoice(spokenText);
+      }, 250);
+    };
+
+    recognition.onerror = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      showBubble("Ik hoorde je niet goed, probeer nog eens!", 2500);
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+    };
+
+    recognition.start();
   }
 
-  function nextLevel() {
-    playPop(520);
-    const next = (currentLvl + 1) % LEVELS.length;
-    loadLevel(next);
+  // VERZORGINGS-ACTIES
+  function petSelina(e) {
+    if (stats.isSleeping) {
+      toggleSleep();
+      return;
+    }
+    playTone(580, 'sine', 0.1);
+    stats.love += 6;
+    updateBars();
+
+    const wrapper = document.getElementById('avatar-wrapper');
+    wrapper.classList.remove('wiggling');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('wiggling');
+
+    const rect = wrapper.getBoundingClientRect();
+    const x = e ? e.clientX - 15 : rect.left + rect.width / 2;
+    const y = e ? e.clientY - 20 : rect.top + 40;
+    spawnEmoji('💖', x, y);
   }
+
+  function feedSelina() {
+    if (stats.isSleeping) toggleSleep();
+    playTone(440, 'triangle', 0.12);
+    setTimeout(() => playTone(554, 'triangle', 0.12), 140);
+
+    stats.food += 18;
+    stats.energy += 5;
+    updateBars();
+
+    const wrapper = document.getElementById('avatar-wrapper');
+    wrapper.classList.remove('eating');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('eating');
+
+    const snacks = ['🍓', '🍕', '🧁', '🍉', '🍦'];
+    const snack = snacks[Math.floor(Math.random() * snacks.length)];
+    spawnEmoji(snack);
+    repeatWithSqueakyVoice("Mmm, lekker!");
+  }
+
+  function tickleSelina() {
+    if (stats.isSleeping) toggleSleep();
+    playTone(660, 'sine', 0.08);
+    setTimeout(() => playTone(780, 'sine', 0.08), 90);
+    setTimeout(() => playTone(880, 'sine', 0.12), 180);
+
+    stats.love += 10;
+    stats.energy -= 4;
+    updateBars();
+
+    const wrapper = document.getElementById('avatar-wrapper');
+    wrapper.classList.remove('wiggling');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('wiggling');
+
+    spawnEmoji('😂');
+    repeatWithSqueakyVoice("Hihihi, niet kietelen!");
+  }
+
+  function toggleSleep() {
+    stats.isSleeping = !stats.isSleeping;
+    const app = document.getElementById('app');
+    const sleepOverlay = document.getElementById('sleep-overlay');
+
+    if (stats.isSleeping) {
+      app.classList.add('night-mode');
+      sleepOverlay.classList.add('asleep');
+      playTone(300, 'sine', 0.25);
+      showBubble("Welterusten... Zzz", 2500);
+    } else {
+      app.classList.remove('night-mode');
+      sleepOverlay.classList.remove('asleep');
+      playTone(520, 'sine', 0.18);
+      repeatWithSqueakyVoice("Goedemorgen! Ik ben weer wakker!");
+    }
+    updateBars();
+  }
+
+  // Langzaam verloop van Tamagotchi balkjes
+  setInterval(() => {
+    if (stats.isSleeping) {
+      stats.energy += 4;
+      stats.food -= 1;
+    } else {
+      stats.food -= 1;
+      stats.energy -= 1;
+    }
+    updateBars();
+  }, 8000);
+
+  updateBars();
 </script>
 </body>
 </html>
