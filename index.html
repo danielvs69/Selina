@@ -1,1 +1,852 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Selina's Boo Puzzel</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="selina-icon.png">
+  <meta name="theme-color" content="#1a1c29">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #1a1c29;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #app {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 900px;
+      background: linear-gradient(180deg, #3d2b3d 0%, #221c2e 50%, #15121c 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    /* Start Screen */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #2d2640 0%, #171421 80%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 30px;
+      text-align: center;
+    }
+    .start-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #ffca3a;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 0 #12141d;
+    }
+    .start-subtitle {
+      color: #cbd5e1;
+      font-size: 1rem;
+      margin-bottom: 35px;
+      font-weight: 600;
+    }
+    .start-avatar-btn {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 5px solid #ffca3a;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6), 0 0 0 8px rgba(255,202,58,0.2);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: #2b263b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .start-avatar-btn:hover {
+      transform: scale(1.06);
+    }
+    .start-avatar-btn:active {
+      transform: scale(0.95);
+    }
+    .start-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .start-prompt {
+      background: #ff595e;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 20px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      border: 3px solid #12141d;
+      box-shadow: 0 5px 0 #12141d;
+      animation: pulseBtn 1.8s infinite ease-in-out;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Game Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      z-index: 20;
+    }
+    .pill-btn {
+      background: #2e2640;
+      border: 2.5px solid #4a3d66;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #121017;
+      transition: transform 0.1s;
+    }
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #121017;
+    }
+    .game-version {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-weight: 700;
+      background: rgba(0,0,0,0.3);
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    /* HUD Row */
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 18px;
+      z-index: 15;
+    }
+    .goal-card {
+      background: #f8f5ee;
+      border: 3.5px solid #12141d;
+      border-radius: 16px;
+      padding: 6px 8px 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45), 0 4px 0 #12141d;
+      transform: rotate(-3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 108px;
+    }
+    .goal-label {
+      background: #c9a679;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      border: 2px solid #12141d;
+    }
+    .goal-preview {
+      width: 82px;
+      height: 82px;
+      background: #e5dec9;
+      border-radius: 10px;
+      border: 2px solid #12141d;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .level-info-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .level-pill {
+      background: #ffca3a;
+      color: #12141d;
+      border: 3px solid #12141d;
+      padding: 5px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #12141d;
+    }
+    .level-hint {
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: right;
+      max-width: 200px;
+      background: rgba(0,0,0,0.35);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Spooky Background Stage */
+    .stage-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 12px;
+      position: relative;
+    }
+    .tombstones-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        rgba(0,0,0,0.15) 40px,
+        rgba(0,0,0,0.15) 80px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Side Dock: Accessories & Action buttons */
+    .side-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 15;
+    }
+    .action-icon-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 3px solid #12141d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #12141d, 0 8px 15px rgba(0,0,0,0.4);
+      transition: transform 0.1s;
+      font-size: 1.4rem;
+    }
+    .action-icon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+    .action-icon-btn small {
+      font-size: 0.58rem;
+      font-weight: 900;
+      color: #12141d;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* Character Main Stage */
+    .character-stage {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 5;
+    }
+    .character-frame {
+      width: 250px;
+      height: 250px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .character-frame.splash {
+      transform: scale(1.08);
+    }
+
+    /* Bottom Shelf & Cauldrons (Verfpotten) */
+    .shelf-area {
+      background: linear-gradient(180deg, #32263b 0%, #1f1826 100%);
+      border-top: 4px solid #12141d;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
+    }
+    .shelf-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .accessory-pill {
+      background: #2b223b;
+      border: 3px solid #12141d;
+      border-radius: 14px;
+      padding: 7px 12px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #12141d;
+      transition: transform 0.1s;
+    }
+    .accessory-pill:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+    .accessory-pill.equipped {
+      background: #ffca3a;
+      color: #12141d;
+    }
+
+    /* Cauldrons (Verfpotten) in Boo style */
+    .cauldron {
+      width: 52px;
+      height: 48px;
+      background: #221a2b;
+      border-radius: 10px 10px 18px 18px;
+      border: 3px solid #12141d;
+      box-shadow: 0 5px 0 #12141d;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 4px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      transition: transform 0.1s;
+    }
+    .cauldron::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: -3px;
+      right: -3px;
+      height: 10px;
+      border-radius: 8px;
+      border: 3px solid #12141d;
+      background: var(--paint-color);
+    }
+    .cauldron:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+
+    /* Overlays (Level Menu & Win) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 13, 23, 0.94);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      z-index: 150;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 330px;
+      margin: 22px 0;
+    }
+    .lvl-btn {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      border: 3px solid #12141d;
+      background: #2b223b;
+      color: #64748b;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #12141d;
+    }
+    .lvl-btn.unlocked {
+      background: #ff595e;
+      color: #fff;
+    }
+    .lvl-btn.completed {
+      background: #8ac926;
+      color: #12141d;
+    }
+    .win-card {
+      background: #f8f5ee;
+      border: 4px solid #12141d;
+      border-radius: 26px;
+      padding: 26px 20px;
+      text-align: center;
+      width: 90%;
+      max-width: 340px;
+      box-shadow: 0 10px 0 #12141d;
+    }
+    .win-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      color: #12141d;
+    }
+    .win-card p {
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+    .cta-btn {
+      background: #8ac926;
+      color: #12141d;
+      border: 3px solid #12141d;
+      border-radius: 16px;
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #12141d;
+    }
+    .cta-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #12141d;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="start-title">Selina's Boo</div>
+    <div class="start-subtitle">Klik op Selina om het puzzelspel te starten!</div>
+    <div class="start-avatar-btn" onclick="startGameFromSplash()">
+      <img src="selina-icon.png" alt="Selina Start">
+    </div>
+    <div class="start-prompt">SPEL STARTEN ▶</div>
+    <div style="margin-top: 20px;" class="game-version" id="version-display-start">Versie: laden...</div>
+  </div>
+
+  <!-- GAME TOP BAR -->
+  <div class="top-bar">
+    <button class="pill-btn" onclick="openMenu()">☰ Levels</button>
+    <div style="font-weight:900; color:#ffca3a; font-size:1.1rem;">Selina's Boo</div>
+    <div class="game-version" id="version-display">v1.0</div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud-row">
+    <div class="goal-card">
+      <div class="goal-label">DOEL</div>
+      <div class="goal-preview" id="goal-preview"></div>
+    </div>
+    <div class="level-info-box">
+      <div class="level-pill" id="level-badge">Level 1 / 4</div>
+      <div class="level-hint" id="level-hint">Zet de piratenhoed op en verf hem rood/oranje!</div>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage-area">
+    <div class="tombstones-bg"></div>
+    <div class="side-dock" id="left-dock"></div>
+
+    <div class="character-stage">
+      <div class="character-frame" id="main-character"></div>
+    </div>
+
+    <div class="side-dock">
+      <button class="action-icon-btn" style="background:#4cc9f0;" onclick="washAll()" title="Schoonspoelen">
+        💧<small>Was</small>
+      </button>
+      <button class="action-icon-btn" style="background:#ff924c;" onclick="removeMask()" title="Ooglapje af">
+        🩹<small>Af</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- SHELF -->
+  <div class="shelf-area">
+    <div class="shelf-row" id="accessory-shelf"></div>
+    <div class="shelf-row" id="paint-shelf"></div>
+  </div>
+
+  <!-- LEVEL MENU OVERLAY -->
+  <div class="overlay hidden" id="menu-overlay">
+    <div class="start-title" style="font-size:1.8rem;">Selecteer Level</div>
+    <p style="color:#cbd5e1;text-align:center;max-width:300px;margin:0 0 10px;font-weight:600;font-size:0.9rem;">
+      Duik Selina's koppie in de juiste verfbaden met de piratenhoed en ooglapjes!
+    </p>
+    <div class="menu-grid" id="menu-grid"></div>
+    <button class="pill-btn" style="margin-top:10px;" onclick="closeMenu()">Terug naar Spel</button>
+  </div>
+
+  <!-- WIN OVERLAY -->
+  <div class="overlay hidden" id="win-overlay">
+    <div class="win-card">
+      <div id="win-preview" style="width:100px;height:100px;margin:0 auto 12px;border:3px solid #12141d;border-radius:16px;overflow:hidden;background:#e5dec9;position:relative;"></div>
+      <h2 id="win-title">FANTASTISCH! 🎉</h2>
+      <p id="win-desc">Precies zoals op het DOEL-kaartje!</p>
+      <button class="cta-btn" onclick="nextLevel()">Volgende Level →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  fetch('version.json')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('version-display').textContent = data.version;
+      document.getElementById('version-display-start').textContent = `Versie: ${data.version} (${data.updated})`;
+    })
+    .catch(() => {});
+
+  let audioCtx = null;
+  function beep(freq, type = 'sine', dur = 0.12) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+  }
+
+  const COLORS = {
+    white:  '#f8f9fa',
+    yellow: '#ffca3a',
+    orange: '#ff924c',
+    blue:   '#1982c4',
+    dark:   '#212529'
+  };
+
+  let currentLevel = 1;
+  let unlockedLevel = parseInt(localStorage.getItem('selina_boo_unlocked')) || 1;
+  let completedLevels = JSON.parse(localStorage.getItem('selina_boo_done') || '[]');
+
+  let state = {};
+
+  function defaultState() {
+    return {
+      faceTint: null,
+      leftPatch: false,
+      leftPatchColor: COLORS.dark,
+      rightPatch: false,
+      rightPatchColor: COLORS.dark,
+      pirateHat: false,
+      pirateHatColor: COLORS.dark
+    };
+  }
+
+  const LEVELS = [
+    {
+      title: "Level 1",
+      hint: "Zet de piratenhoed op en verf hem oranje!",
+      tools: { patches: ['leftPatch'], accessories: ['pirateHat'], paints: ['orange', 'blue'] },
+      target: { faceTint: null, leftPatch: false, rightPatch: false, pirateHat: true, pirateHatColor: COLORS.orange }
+    },
+    {
+      title: "Level 2",
+      hint: "Rechter ooglapje op en geef het een gele kleur.",
+      tools: { patches: ['rightPatch'], accessories: ['pirateHat'], paints: ['yellow', 'blue'] },
+      target: { faceTint: null, leftPatch: false, rightPatch: true, rightPatchColor: COLORS.yellow, pirateHat: false }
+    },
+    {
+      title: "Level 3",
+      hint: "Beide ooglapjes op (blauw) en een wit/lichte piratenhoed bovenop!",
+      tools: { patches: ['leftPatch', 'rightPatch'], accessories: ['pirateHat'], paints: ['blue', 'orange', 'white'] },
+      target: { faceTint: null, leftPatch: true, leftPatchColor: COLORS.blue, rightPatch: true, rightPatchColor: COLORS.blue, pirateHat: true, pirateHatColor: COLORS.white }
+    },
+    {
+      title: "Level 4: Meesterproef",
+      hint: "Geel gezicht, linkerooglapje wit, piratenhoed blauw. Werk in de juiste lagen!",
+      tools: { patches: ['leftPatch', 'rightPatch'], accessories: ['pirateHat'], paints: ['yellow', 'white', 'blue', 'orange'] },
+      target: { faceTint: COLORS.yellow, leftPatch: true, leftPatchColor: COLORS.white, rightPatch: false, pirateHat: true, pirateHatColor: COLORS.blue }
+    }
+  ];
+
+  function startGameFromSplash() {
+    beep(523.25, 'triangle', 0.15);
+    document.getElementById('start-screen').style.display = 'none';
+    startLevel(currentLevel);
+  }
+
+  function openMenu() {
+    const grid = document.getElementById('menu-grid');
+    grid.innerHTML = '';
+    LEVELS.forEach((_, idx) => {
+      const n = idx + 1;
+      const btn = document.createElement('button');
+      const isDone = completedLevels.includes(n);
+      const isOpen = n <= unlockedLevel;
+      btn.className = 'lvl-btn' + (isDone ? ' completed' : isOpen ? ' unlocked' : '');
+      btn.textContent = isOpen ? n : '🔒';
+      if (isOpen) btn.onclick = () => { startLevel(n); closeMenu(); };
+      grid.appendChild(btn);
+    });
+    document.getElementById('menu-overlay').classList.remove('hidden');
+  }
+
+  function closeMenu() {
+    document.getElementById('menu-overlay').classList.add('hidden');
+  }
+
+  function startLevel(lvlNum) {
+    currentLevel = lvlNum;
+    state = defaultState();
+    document.getElementById('win-overlay').classList.add('hidden');
+
+    const lvl = LEVELS[lvlNum - 1];
+    document.getElementById('level-badge').textContent = `Level ${lvlNum} / ${LEVELS.length}`;
+    document.getElementById('level-hint').textContent = lvl.hint;
+
+    buildControls(lvl.tools);
+    renderAll();
+  }
+
+  function buildControls(tools) {
+    const leftDock = document.getElementById('left-dock');
+    leftDock.innerHTML = '';
+    
+    if (tools.patches.includes('leftPatch')) {
+      const btnL = document.createElement('button');
+      btnL.className = 'action-icon-btn' + (state.leftPatch ? ' active-mask' : '');
+      btnL.style.background = state.leftPatch ? '#ffca3a' : '#2b223b';
+      btnL.innerHTML = `🏴‍☠️<small>Linker Lap</small>`;
+      btnL.onclick = () => {
+        beep(440);
+        state.leftPatch = !state.leftPatch;
+        buildControls(tools);
+        renderAll();
+        checkWin();
+      };
+      leftDock.appendChild(btnL);
+    }
+
+    if (tools.patches.includes('rightPatch')) {
+      const btnR = document.createElement('button');
+      btnR.className = 'action-icon-btn' + (state.rightPatch ? ' active-mask' : '');
+      btnR.style.background = state.rightPatch ? '#ffca3a' : '#2b223b';
+      btnR.innerHTML = `🏴‍☠️<small>Rechter Lap</small>`;
+      btnR.onclick = () => {
+        beep(460);
+        state.rightPatch = !state.rightPatch;
+        buildControls(tools);
+        renderAll();
+        checkWin();
+      };
+      leftDock.appendChild(btnR);
+    }
+
+    const accShelf = document.getElementById('accessory-shelf');
+    accShelf.innerHTML = '';
+    if (tools.accessories.includes('pirateHat')) {
+      const btnHat = document.createElement('button');
+      btnHat.className = 'accessory-pill' + (state.pirateHat ? ' equipped' : '');
+      btnHat.innerHTML = state.pirateHat ? '🏴‍☠️ Piratenhoed Af' : '🏴‍☠️ Piratenhoed Op';
+      btnHat.onclick = () => {
+        beep(520);
+        state.pirateHat = !state.pirateHat;
+        buildControls(tools);
+        renderAll();
+        checkWin();
+      };
+      accShelf.appendChild(btnHat);
+    }
+
+    const paintShelf = document.getElementById('paint-shelf');
+    paintShelf.innerHTML = '';
+    const paintNames = {
+      white: 'WIT', yellow: 'GEEL', orange: 'ORANJE', blue: 'BLAUW', dark: 'DONKER'
+    };
+    tools.paints.forEach(pKey => {
+      const b = document.createElement('button');
+      b.className = 'cauldron';
+      b.style.setProperty('--paint-color', COLORS[pKey]);
+      b.textContent = paintNames[pKey];
+      b.onclick = () => applyPaint(COLORS[pKey]);
+      paintShelf.appendChild(b);
+    });
+  }
+
+  function applyPaint(hex) {
+    beep(660, 'triangle', 0.14);
+
+    if (state.pirateHat) {
+      state.pirateHatColor = hex;
+    } else if (state.leftPatch && !state.rightPatch) {
+      state.leftPatchColor = hex;
+    } else if (state.rightPatch && !state.leftPatch) {
+      state.rightPatchColor = hex;
+    } else if (state.leftPatch && state.rightPatch) {
+      state.leftPatchColor = hex;
+      state.rightPatchColor = hex;
+    } else {
+      state.faceTint = hex;
+    }
+
+    const frame = document.getElementById('main-character');
+    frame.classList.add('splash');
+    setTimeout(() => frame.classList.remove('splash'), 220);
+
+    renderAll();
+    checkWin();
+  }
+
+  function removeMask() {
+    beep(380);
+    state.leftPatch = false;
+    state.rightPatch = false;
+    renderAll();
+    checkWin();
+  }
+
+  function washAll() {
+    beep(260, 'sawtooth', 0.16);
+    const keepHat = state.pirateHat;
+    const hatCol = state.pirateHatColor;
+    state = defaultState();
+    state.pirateHat = keepHat;
+    state.pirateHatColor = hatCol;
+    renderAll();
+  }
+
+  function renderContainer(s) {
+    let tintStyle = '';
+    if (s.faceTint) {
+      tintStyle = `filter: drop-shadow(0 0 0 ${s.faceTint}); mix-blend-mode: multiply;`;
+    }
+
+    return `
+      <div style="position:relative; width:180px; height:190px; display:flex; justify-content:center; align-items:center;">
+        <img src="selina.jpeg" style="width:165px; height:175px; object-fit:contain; border-radius:50%; ${tintStyle}" />
+        <svg viewBox="0 0 200 200" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+          
+          ${s.leftPatch ? `
+            <g transform="translate(74, 108)">
+              <ellipse cx="0" cy="0" rx="14" ry="10" fill="${s.leftPatchColor}" stroke="#12141d" stroke-width="3"/>
+              <path d="M -14 -4 L -26 -12" stroke="#12141d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 14 -4 L 26 -12" stroke="#12141d" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          ` : ''}
+
+          ${s.rightPatch ? `
+            <g transform="translate(126, 108)">
+              <ellipse cx="0" cy="0" rx="14" ry="10" fill="${s.rightPatchColor}" stroke="#12141d" stroke-width="3"/>
+              <path d="M -14 -4 L -26 -12" stroke="#12141d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 14 -4 L 26 -12" stroke="#12141d" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          ` : ''}
+
+          ${s.pirateHat ? `
+            <g transform="translate(100, 36)">
+              <ellipse cx="0" cy="8" rx="60" ry="12" fill="${s.pirateHatColor}" stroke="#12141d" stroke-width="3.5"/>
+              <path d="M -34 6 L -22 -30 Q 0 -38 22 -30 L 34 6 Z" fill="${s.pirateHatColor}" stroke="#12141d" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="0" cy="-14" r="6" fill="#f8f9fa" stroke="#12141d" stroke-width="2"/>
+              <circle cx="-2" cy="-15" r="1.2" fill="#12141d"/>
+              <circle cx="2" cy="-15" r="1.2" fill="#12141d"/>
+            </g>
+          ` : ''}
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    const lvl = LEVELS[currentLevel - 1];
+    document.getElementById('goal-preview').innerHTML = renderContainer(lvl.target);
+    document.getElementById('main-character').innerHTML = renderContainer(state);
+  }
+
+  function checkWin() {
+    const t = LEVELS[currentLevel - 1].target;
+    const matchTint = (state.faceTint || null) === (t.faceTint || null);
+    const matchLeft = state.leftPatch === t.leftPatch && (!t.leftPatch || state.leftPatchColor === t.leftPatchColor);
+    const matchRight = state.rightPatch === t.rightPatch && (!t.rightPatch || state.rightPatchColor === t.rightPatchColor);
+    const matchHat = state.pirateHat === t.pirateHat && (!t.pirateHat || state.pirateHatColor === t.pirateHatColor);
+
+    if (matchTint && matchLeft && matchRight && matchHat) {
+      setTimeout(() => beep(523.25, 'triangle', 0.12), 80);
+      setTimeout(() => beep(659.25, 'triangle', 0.12), 190);
+      setTimeout(() => beep(783.99, 'triangle', 0.28), 300);
+
+      if (!completedLevels.includes(currentLevel)) {
+        completedLevels.push(currentLevel);
+        localStorage.setItem('selina_boo_done', JSON.stringify(completedLevels));
+      }
+      if (currentLevel >= unlockedLevel && currentLevel < LEVELS.length) {
+        unlockedLevel = currentLevel + 1;
+        localStorage.setItem('selina_boo_unlocked', unlockedLevel);
+      }
+
+      document.getElementById('win-preview').innerHTML = renderContainer(state);
+      document.getElementById('win-title').textContent =
+        currentLevel === LEVELS.length ? "ALLES GEHAALD! 🏆" : "PERFECTE MATCH! 🎉";
+      document.getElementById('win-desc').textContent =
+        currentLevel === LEVELS.length
+          ? "Selina heeft alle piraten-puzzels gekraakt!"
+          : "Precies hetzelfde als op het DOEL-kaartje!";
+
+      setTimeout(() => {
+        document.getElementById('win-overlay').classList.remove('hidden');
+      }, 400);
+    }
+  }
+
+  function nextLevel() {
+    if (currentLevel < LEVELS.length) {
+      startLevel(currentLevel + 1);
+    } else {
+      openMenu();
+    }
+  }
+</script>
+</body>
+</html>
 
