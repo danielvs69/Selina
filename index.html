@@ -1,1 +1,335 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Selina's Wereld — Puzzelstudio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #131622;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #app {
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      max-height: 880px;
+      background: radial-gradient(circle at 50% 25%, #2b3147 0%, #1b1f2e 70%, #141724 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    }
+    .splatter {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      z-index: 20;
+    }
+    .game-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 3px 0 #0d0f18;
+    }
+    .game-title span:nth-child(1) { color: #ff595e; }
+    .game-title span:nth-child(2) { color: #ffca3a; }
+    .game-title span:nth-child(3) { color: #8ac926; }
+    .game-title span:nth-child(4) { color: #1982c4; }
+    .game-title span:nth-child(5) { color: #ff924c; }
+    .game-title span:nth-child(6) { color: #c77dff; }
+    .game-title span:nth-child(7) { color: #4cc9f0; }
+
+    .pill-btn {
+      background: #2e354f;
+      border: 2.5px solid #4a547a;
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #141826;
+      transition: transform 0.1s;
+    }
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #141826;
+    }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 18px;
+      z-index: 15;
+    }
+    .goal-card {
+      background: #f8f5ee;
+      border: 3.5px solid #12141d;
+      border-radius: 16px;
+      padding: 6px 8px 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45), 0 4px 0 #12141d;
+      transform: rotate(-3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 112px;
+    }
+    .goal-label {
+      background: #c9a679;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      padding: 2px 12px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      border: 2px solid #12141d;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+    }
+    .goal-preview {
+      width: 88px;
+      height: 88px;
+      background: #e5dec9;
+      border-radius: 10px;
+      border: 2px solid #12141d;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .level-badge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .level-pill {
+      background: #ffca3a;
+      color: #12141d;
+      border: 3px solid #12141d;
+      padding: 5px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #12141d;
+    }
+    .level-hint {
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: right;
+      max-width: 190px;
+      background: rgba(0,0,0,0.28);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .stage-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+      position: relative;
+    }
+    .side-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 15;
+    }
+    .icon-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      border: 3px solid #12141d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #12141d, 0 8px 15px rgba(0,0,0,0.4);
+      transition: transform 0.1s;
+      position: relative;
+      font-size: 1.45rem;
+    }
+    .icon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+    .icon-btn small {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #12141d;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    .icon-btn.active-mask {
+      outline: 3px solid #fff;
+      transform: scale(1.06);
+    }
+    .character-stage {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .character-frame {
+      width: 255px;
+      height: 275px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .character-frame.splash {
+      transform: scale(1.07);
+    }
+    .wooden-shelf {
+      background: linear-gradient(180deg, #d49b6a 0%, #b57947 100%);
+      border-top: 4px solid #12141d;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.45);
+    }
+    .shelf-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .shelf-item {
+      background: #2b3147;
+      border: 3px solid #12141d;
+      border-radius: 15px;
+      padding: 7px 12px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #12141d;
+      transition: transform 0.1s;
+    }
+    .shelf-item:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+    .shelf-item.equipped {
+      background: #ffca3a;
+      color: #12141d;
+    }
+    .bucket {
+      width: 56px;
+      height: 54px;
+      border-radius: 10px 10px 16px 16px;
+      border: 3.5px solid #12141d;
+      box-shadow: 0 5px 0 #12141d;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 5px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+      transition: transform 0.1s;
+    }
+    .bucket::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: -3px;
+      right: -3px;
+      height: 10px;
+      border-radius: 8px;
+      border: 3.5px solid #12141d;
+      background: inherit;
+    }
+    .bucket:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #12141d;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 19, 30, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      z-index: 100;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 330px;
+      margin: 24px 0;
+    }
+    .lvl-btn {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      border: 3px solid #12141d;
+      background: #2b3147;
+      color: #64748b;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #12141d;
+    }
+    .lvl-btn.unlocked {
+      background: #ff595e;
+      color: #fff;
+    }
+    .lvl-btn.completed {
+      background: #8ac926;
+      color: #12141d;
+    }
+    .win-card {
+      background: #f8f5ee;
+      border: 4px solid #12141d;
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      width: 90%;
+      max-width:
 
