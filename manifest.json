@@ -1,1 +1,17 @@
+{
+  "name": "Selina's World",
+  "short_name": "Selina",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#141724",
+  "theme_color": "#141724",
+  "icons": [
+    {
+      "src": "selina-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
 
