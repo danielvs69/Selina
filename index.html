@@ -1,1 +1,696 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Selina</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="selina-icon.jpg">
+  <meta name="theme-color" content="#7dd3c8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+
+    /* Glitter canvas over het hele scherm */
+    #glitter-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Startscherm (Splash) */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+      padding: 24px;
+      transition: opacity 0.3s ease;
+    }
+    #start-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Het ronde Selina logo in het midden */
+    .logo-wrapper {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.25));
+      box-shadow:
+        0 18px 45px rgba(92, 20, 82, 0.35),
+        0 0 25px rgba(255, 255, 255, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .logo-wrapper:hover {
+      transform: scale(1.05);
+    }
+    .logo-wrapper:active {
+      transform: scale(0.95);
+    }
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Start-knop & Stop-knop in dezelfde stijl */
+    .start-btn, .exit-game-btn {
+      padding: 14px 42px;
+      border-radius: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .start-btn:hover, .exit-game-btn:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(1.06);
+    }
+    .start-btn:active, .exit-game-btn:active {
+      transform: scale(0.94);
+    }
+
+    .exit-game-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      z-index: 20;
+    }
+
+    /* Ronde Info-knop rechts onderin */
+    .info-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 20;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.45rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .info-btn:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(1.07);
+    }
+    .info-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Game Scherm */
+    #game-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+    #game-screen.active {
+      display: flex;
+    }
+
+    /* Witte balk boven speelveld */
+    .game-hud {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      color: #8f227a;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.2);
+    }
+
+    .game-canvas-wrap {
+      position: relative;
+      border: 5px solid #8f227a;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(66, 14, 58, 0.4);
+      background: #2a152d;
+    }
+    canvas#qix-canvas {
+      display: block;
+      background: #2a152d;
+    }
+
+    /* Besturingsknoppen */
+    .game-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      grid-template-rows: repeat(2, 60px);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: 16px;
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(74, 16, 66, 0.2);
+    }
+    .ctrl-btn:active {
+      background: rgba(255,255,255,0.5);
+    }
+    .ctrl-up { grid-column: 2; grid-row: 1; }
+    .ctrl-left { grid-column: 1; grid-row: 2; }
+    .ctrl-down { grid-column: 2; grid-row: 2; }
+    .ctrl-right { grid-column: 3; grid-row: 2; }
+
+    /* Pop-up overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(26, 12, 28, 0.45);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffffff;
+      border-radius: 26px;
+      padding: 28px 26px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(66, 14, 58, 0.35);
+      color: #2d1b2e;
+    }
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #8f227a;
+    }
+    .modal-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #3a293b;
+      margin-bottom: 6px;
+    }
+    .modal-version {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #6b586c;
+      margin-bottom: 20px;
+    }
+    .close-btn {
+      background: linear-gradient(135deg, #5cc6bc, #b5389c);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 10px 28px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(154, 42, 130, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Glitter animatie canvas -->
+  <canvas id="glitter-canvas"></canvas>
+
+  <!-- STARTSCHERM -->
+  <div id="start-screen">
+    <div class="logo-wrapper" id="logo-btn">
+      <div class="logo-inner">
+        <img src="selina.png" onerror="this.onerror=null; this.src='selina-icon.jpg';" alt="Selina">
+      </div>
+    </div>
+    <button class="start-btn" id="start-btn">Start</button>
+  </div>
+
+  <!-- SPEL SCHERM -->
+  <div id="game-screen">
+    <button class="exit-game-btn" id="exit-btn">Stop</button>
+    <div class="game-hud">
+      <span id="hud-score">Veld veroverd: 0%</span>
+      <span id="hud-lives">❤️❤️❤️</span>
+    </div>
+    <div class="game-canvas-wrap">
+      <canvas id="qix-canvas" width="360" height="380"></canvas>
+    </div>
+    <div class="game-controls">
+      <button class="ctrl-btn ctrl-up" id="btn-up">▲</button>
+      <button class="ctrl-btn ctrl-left" id="btn-left">◀</button>
+      <button class="ctrl-btn ctrl-down" id="btn-down">▼</button>
+      <button class="ctrl-btn ctrl-right" id="btn-right">▶</button>
+    </div>
+  </div>
+
+  <!-- Ronde info button -->
+  <button class="info-btn" id="info-btn" aria-label="Info">i</button>
+
+  <!-- Info pop-up -->
+  <div class="modal-backdrop" id="info-modal">
+    <div class="modal-card">
+      <div class="modal-title">Selina</div>
+      <div class="modal-text">Developed by Daniel van Soest</div>
+      <div class="modal-version" id="version-text">Version v1.11</div>
+      <button class="close-btn" id="close-modal-btn">OK</button>
+    </div>
+  </div>
+
+  <script>
+    // Versienummer inladen
+    fetch('version.json')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.version) {
+          document.getElementById('version-text').textContent = 'Version ' + data.version;
+        }
+      })
+      .catch(() => {});
+
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const infoModal = document.getElementById('info-modal');
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('logo-btn').addEventListener('click', () => sparkleBurst());
+    document.getElementById('exit-btn').addEventListener('click', exitGame);
+    document.getElementById('info-btn').addEventListener('click', () => infoModal.classList.add('open'));
+    document.getElementById('close-modal-btn').addEventListener('click', () => infoModal.classList.remove('open'));
+    infoModal.addEventListener('click', (e) => { if(e.target === infoModal) infoModal.classList.remove('open'); });
+
+    // --- QIX SPEL LOGICA ---
+    let gameInterval = null;
+    const canvasQix = document.getElementById('qix-canvas');
+    const ctxQix = canvasQix.getContext('2d');
+
+    const selinaImage = new Image();
+    selinaImage.src = 'selina.png';
+
+    let gridW = 36, gridH = 38;
+    let scale = 10;
+    let grid = []; 
+    let player = { x: 18, y: 37, dx: 0, dy: 0, drawing: false };
+    let enemy = { x: 18, y: 19, vx: 0.7, vy: 0.5 };
+    let lives = 3;
+
+    function startGame() {
+      startScreen.classList.add('hidden');
+      gameScreen.classList.add('active');
+      initLevel();
+      if(gameInterval) clearInterval(gameInterval);
+      gameInterval = setInterval(updateGame, 1000 / 30);
+    }
+
+    function exitGame() {
+      clearInterval(gameInterval);
+      gameScreen.classList.remove('active');
+      startScreen.classList.remove('hidden');
+    }
+
+    function initLevel() {
+      grid = [];
+      for (let y = 0; y < gridH; y++) {
+        let row = [];
+        for (let x = 0; x < gridW; x++) {
+          if (x === 0 || x === gridW - 1 || y === 0 || y === gridH - 1) {
+            row.push(1); // Rand is veroverd
+          } else {
+            row.push(0); // Open speelveld
+          }
+        }
+        grid.push(row);
+      }
+      player = { x: Math.floor(gridW/2), y: gridH - 1, dx: 0, dy: 0, drawing: false };
+      enemy = { x: gridW / 2, y: gridH / 2, vx: 0.7, vy: 0.5 };
+      lives = 3;
+    }
+
+    function setDir(dx, dy) {
+      player.dx = dx;
+      player.dy = dy;
+    }
+
+    document.getElementById('btn-up').addEventListener('click', () => setDir(0, -1));
+    document.getElementById('btn-down').addEventListener('click', () => setDir(0, 1));
+    document.getElementById('btn-left').addEventListener('click', () => setDir(-1, 0));
+    document.getElementById('btn-right').addEventListener('click', () => setDir(1, 0));
+
+    window.addEventListener('keydown', e => {
+      if(e.key === 'ArrowUp') setDir(0, -1);
+      if(e.key === 'ArrowDown') setDir(0, 1);
+      if(e.key === 'ArrowLeft') setDir(-1, 0);
+      if(e.key === 'ArrowRight') setDir(1, 0);
+    });
+
+    function updateGame() {
+      if (player.dx !== 0 || player.dy !== 0) {
+        let nx = player.x + player.dx;
+        let ny = player.y + player.dy;
+        if (nx >= 0 && nx < gridW && ny >= 0 && ny < gridH) {
+          player.x = nx;
+          player.y = ny;
+
+          let onRand = (grid[player.y][player.x] === 1);
+
+          if (!onRand && !player.drawing) {
+            player.drawing = true;
+          }
+
+          if (player.drawing) {
+            if (onRand) {
+              player.drawing = false;
+              fillCapturedArea();
+            } else if (grid[player.y][player.x] === 2) {
+              // Eigen lijn raken = af
+              loseLife();
+            } else {
+              grid[player.y][player.x] = 2; // Tijdelijke rode lijn
+            }
+          }
+        }
+      }
+
+      // Qix beweging
+      enemy.x += enemy.vx;
+      enemy.y += enemy.vy;
+
+      let ex = Math.floor(enemy.x);
+      let ey = Math.floor(enemy.y);
+
+      // Botsing met vaste rand of veroverd gebied
+      if (ex <= 0 || ex >= gridW - 1 || grid[ey][Math.floor(enemy.x + Math.sign(enemy.vx))] === 1) {
+        enemy.vx *= -1;
+      }
+      if (ey <= 0 || ey >= gridH - 1 || grid[Math.floor(enemy.y + Math.sign(enemy.vy))][ex] === 1) {
+        enemy.vy *= -1;
+      }
+
+      // **CRUCIAAL:** Als de gele bal de actieve rode lijn (2) raakt, direct een leven verliezen en lijn wissen!
+      if (grid[ey] && grid[ey][ex] === 2) {
+        loseLife();
+        return;
+      }
+
+      renderGame();
+      checkWinCondition();
+    }
+
+    function loseLife() {
+      lives--;
+      player.drawing = false;
+      // Wis alle tijdelijke rode lijnen
+      for (let y = 0; y < gridH; y++) {
+        for (let x = 0; x < gridW; x++) {
+          if (grid[y][x] === 2) grid[y][x] = 0;
+        }
+      }
+      player.x = Math.floor(gridW/2);
+      player.y = gridH - 1;
+      player.dx = 0; player.dy = 0;
+
+      if (lives <= 0) {
+        alert("Game Over! Probeer het nog eens.");
+        initLevel();
+      }
+    }
+
+    function fillCapturedArea() {
+      // Flood fill vanaf de Qix om te bepalen welk deel van het veld de vijand bevat
+      let visited = Array(gridH).fill(0).map(() => Array(gridW).fill(false));
+      let enemyCell = { x: Math.floor(enemy.x), y: Math.floor(enemy.y) };
+      let q = [enemyCell];
+      if(enemyCell.y >= 0 && enemyCell.y < gridH && enemyCell.x >= 0 && enemyCell.x < gridW) {
+        visited[enemyCell.y][enemyCell.x] = true;
+      }
+
+      while(q.length > 0) {
+        let p = q.pop();
+        let dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+        for(let d of dirs) {
+          let nx = p.x + d.x, ny = p.y + d.y;
+          if(nx >= 0 && nx < gridW && ny >= 0 && ny < gridH) {
+            // Mag alleen door open cellen (0)
+            if(grid[ny][nx] === 0 && !visited[ny][nx]) {
+              visited[ny][nx] = true;
+              q.push({x: nx, y: ny});
+            }
+          }
+        }
+      }
+
+      // Het deel waar de Qix NIET zit (plus de rode lijn zelf) wordt veroverd (1) en toont Selina's foto!
+      for (let y = 0; y < gridH; y++) {
+        for (let x = 0; x < gridW; x++) {
+          if (grid[y][x] === 2 || (grid[y][x] === 0 && !visited[y][x])) {
+            grid[y][x] = 1;
+          }
+        }
+      }
+    }
+
+    function checkWinCondition() {
+      let total = (gridW - 2) * (gridH - 2);
+      let captured = 0;
+      for (let y = 1; y < gridH - 1; y++) {
+        for (let x = 1; x < gridW - 1; x++) {
+          if (grid[y][x] === 1) captured++;
+        }
+      }
+      let pct = Math.floor((captured / total) * 100);
+      document.getElementById('hud-score').textContent = `Veld veroverd: ${pct}%`;
+      
+      let hearts = '';
+      for(let i=0; i<lives; i++) hearts += '❤️';
+      document.getElementById('hud-lives').textContent = hearts || '❌';
+
+      if (pct >= 80) {
+        alert("GEFELICITEERD! Je hebt meer dan 80% veroverd! 🎉");
+        initLevel();
+      }
+    }
+
+    function renderGame() {
+      ctxQix.clearRect(0, 0, canvasQix.width, canvasQix.height);
+
+      // Achtergrond: Donkere sfeer voor onveroverd gebied
+      ctxQix.fillStyle = '#2a152d';
+      ctxQix.fillRect(0, 0, canvasQix.width, canvasQix.height);
+
+      // Teken Selina's foto ALLEEN in de veroverde gebieden (grid === 1)
+      ctxQix.save();
+      for (let y = 0; y < gridH; y++) {
+        for (let x = 0; x < gridW; x++) {
+          if (grid[y][x] === 1) {
+            ctxQix.save();
+            ctxQix.beginPath();
+            ctxQix.rect(x * scale, y * scale, scale, scale);
+            ctxQix.clip();
+            ctxQix.drawImage(selinaImage, 0, 0, canvasQix.width, canvasQix.height);
+            ctxQix.restore();
+          } else if (grid[y][x] === 2) {
+            // Tijdelijke rode lijn
+            ctxQix.fillStyle = '#ff3366';
+            ctxQix.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+      ctxQix.restore();
+
+      // Gele Qix (vijand)
+      ctxQix.fillStyle = '#ffca3a';
+      ctxQix.beginPath();
+      ctxQix.arc(
+        (enemy.x + 0.5) * scale,
+        (enemy.y + 0.5) * scale,
+        scale * 1.1,
+        0,
+        Math.PI * 2
+      );
+      ctxQix.fill();
+      ctxQix.lineWidth = 2;
+      ctxQix.strokeStyle = '#e69500';
+      ctxQix.stroke();
+
+      // Speler als rode bol (spin)
+      ctxQix.fillStyle = '#ff1744';
+      ctxQix.beginPath();
+      ctxQix.arc(
+        (player.x + 0.5) * scale,
+        (player.y + 0.5) * scale,
+        scale * 0.9,
+        0,
+        Math.PI * 2
+      );
+      ctxQix.fill();
+      ctxQix.lineWidth = 2;
+      ctxQix.strokeStyle = '#ffffff';
+      ctxQix.stroke();
+    }
+
+    // --- GLITTER ACHTERGROND ANIMATIE ---
+    const canvas = document.getElementById('glitter-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const GLITTER_COLORS = ['#ffffff', '#ffe6fa', '#e0fbfc', '#f7aef8', '#b388eb', '#72efdd', '#ffd166', '#ff70a6'];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function createParticle(bx, by) {
+      const isHeart = Math.random() < 0.22;
+      return {
+        x: bx !== undefined ? bx : Math.random() * width,
+        y: bx !== undefined ? by : Math.random() * height,
+        vx: bx !== undefined ? (Math.random() - 0.5) * 8.0 : (Math.random() - 0.5) * 0.5,
+        vy: bx !== undefined ? (Math.random() - 0.5) * 8.0 : (Math.random() * 0.7 + 0.16),
+        size: isHeart ? (Math.random() * 4.5 + 3.5) : (Math.random() * 2.6 + 1.1),
+        color: GLITTER_COLORS[Math.floor(Math.random() * GLITTER_COLORS.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: (Math.random() * 0.05 + 0.02) * 2.0,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.06,
+        isHeart: isHeart,
+        life: bx !== undefined ? 1.0 : null
+      };
+    }
+
+    for (let i = 0; i < 200; i++) particles.push(createParticle());
+
+    function sparkleBurst() {
+      for (let i = 0; i < 35; i++) particles.push(createParticle(width / 2, height / 2));
+    }
+
+    function animateGlitter() {
+      if (!startScreen.classList.contains('hidden')) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          let p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.phase += p.speed; p.rotation += p.rotSpeed;
+          let twinkle = 0.25 + 0.75 * ((Math.sin(p.phase) + 1) / 2);
+          if (p.life !== null) {
+            p.life -= 0.035; twinkle *= Math.max(0, p.life);
+            if (p.life <= 0) { particles.splice(i, 1); continue; }
+          } else {
+            if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+            if (p.x > width + 10) p.x = -10;
+            if (p.x < -10) p.x = width + 10;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+          ctx.restore();
+        }
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
+      requestAnimationFrame(animateGlitter);
+    }
+    animateGlitter();
+  </script>
+</body>
+</html>
 
