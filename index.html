@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Talking Selina</title>
+  <title>Selina</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="selina-icon.png">
-  <meta name="theme-color" content="#2b3147">
+  <meta name="theme-color" content="#7dd3c8">
   <style>
     * {
       box-sizing: border-box;
@@ -16,710 +16,379 @@
       -webkit-user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    body {
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Verlopende kleur gebaseerd op het telefoonhoesje: mint-turquoise boven, zacht parelmoer midden, magenta-paars onder */
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+
+    /* Glitter canvas over het hele scherm */
+    #glitter-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Hoofdcontainer voor centrering van het logo */
+    .center-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    /* Het ronde Selina logo in het midden */
+    .logo-wrapper {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.25));
+      box-shadow:
+        0 18px 45px rgba(92, 20, 82, 0.35),
+        0 0 25px rgba(255, 255, 255, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-wrapper:hover {
+      transform: scale(1.05);
+    }
+
+    .logo-wrapper:active {
+      transform: scale(0.95);
+    }
+
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
       background: #141724;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #app {
-      width: 100%;
-      max-width: 480px;
-      height: 100vh;
-      max-height: 900px;
-      background: linear-gradient(180deg, #4cc9f0 0%, #4361ee 55%, #3a0ca3 100%);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.85);
-      transition: background 0.6s ease;
-    }
-    #app.night-mode {
-      background: linear-gradient(180deg, #1b1f3b 0%, #101326 60%, #090b17 100%);
     }
 
-    /* Startscherm */
-    #start-screen {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 40%, #3a0ca3 0%, #141724 85%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      transition: opacity 0.3s ease;
-    }
-    .start-circle {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      border: 6px solid #ffca3a;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 0 10px rgba(255,202,58,0.2);
-      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      background: #fff;
-    }
-    .start-circle:hover {
-      transform: scale(1.06);
-    }
-    .start-circle:active {
-      transform: scale(0.94);
-    }
-    .start-circle img {
+    .logo-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .version-tag {
-      position: absolute;
-      bottom: 14px;
-      right: 18px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: rgba(255,255,255,0.45);
-    }
 
-    /* Top bar: Verzorgings-balkjes (Tamagotchi stijl) */
-    .top-hud {
-      padding: 16px 18px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    /* Ronde Info-knop rechts onderin */
+    .info-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
       z-index: 20;
-    }
-    .header-row {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.45rem;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .status-badge {
-      background: rgba(0,0,0,0.35);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 2px solid rgba(255,255,255,0.15);
-    }
-    .bars-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-pill {
-      background: rgba(0,0,0,0.3);
-      border-radius: 14px;
-      padding: 6px 8px;
-      border: 2px solid rgba(255,255,255,0.15);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .stat-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .bar-bg {
-      width: 100%;
-      height: 7px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 6px;
-      transition: width 0.3s ease;
-    }
-
-    /* Midden: Selina Avatar Stage */
-    .stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
-      position: relative;
-      z-index: 10;
-    }
-
-    /* Spraakwolkje / Luister-indicator */
-    #speech-bubble {
-      background: #ffffff;
-      color: #141724;
-      padding: 10px 18px;
-      border-radius: 22px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      max-width: 80%;
-      text-align: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      margin-bottom: 18px;
-      position: relative;
-      opacity: 0;
-      transform: translateY(10px) scale(0.9);
-      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      pointer-events: none;
-    }
-    #speech-bubble.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    #speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 8px 8px 0;
-      border-style: solid;
-      border-color: #ffffff transparent transparent;
-    }
-
-    /* Interactief Hoofd */
-    #avatar-wrapper {
-      width: 245px;
-      height: 245px;
-      position: relative;
       cursor: pointer;
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
     }
-    #avatar-wrapper:active {
+
+    .info-btn:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(1.07);
+    }
+
+    .info-btn:active {
       transform: scale(0.93);
     }
-    .avatar-circle {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 7px solid #ffca3a;
-      overflow: hidden;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-      background: #fff;
-      position: relative;
-    }
-    .avatar-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.15s ease;
-    }
 
-    /* Animaties voor Talking Tom effecten */
-    @keyframes talkBounce {
-      0%, 100% { transform: scale(1, 1); }
-      25% { transform: scale(1.06, 0.94); }
-      50% { transform: scale(0.96, 1.05); }
-      75% { transform: scale(1.04, 0.97); }
-    }
-    .talking {
-      animation: talkBounce 0.28s infinite ease-in-out;
-    }
-
-    @keyframes happyWiggle {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-7deg) scale(1.05); }
-      50% { transform: rotate(7deg) scale(1.05); }
-      75% { transform: rotate(-4deg) scale(1.03); }
-    }
-    .wiggling {
-      animation: happyWiggle 0.45s ease-in-out;
-    }
-
-    @keyframes eatChomp {
-      0%, 100% { transform: scale(1); }
-      30% { transform: scale(1.14, 0.88); }
-      60% { transform: scale(0.92, 1.1); }
-    }
-    .eating {
-      animation: eatChomp 0.4s ease-in-out 2;
-    }
-
-    /* Slaap Zzz overlay */
-    #sleep-overlay {
-      position: absolute;
+    /* Pop-up overlay */
+    .modal-backdrop {
+      position: fixed;
       inset: 0;
-      background: rgba(15, 20, 45, 0.55);
-      border-radius: 50%;
+      z-index: 50;
+      background: rgba(26, 12, 28, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 2.5rem;
+      padding: 24px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.4s;
+      transition: opacity 0.25s ease;
     }
-    #sleep-overlay.asleep {
+
+    .modal-backdrop.open {
       opacity: 1;
+      pointer-events: auto;
     }
 
-    /* Floating emoji reacties (hartjes, sterren, eten) */
-    .floating-emoji {
-      position: absolute;
-      font-size: 2.2rem;
-      pointer-events: none;
-      animation: floatUp 1s ease-out forwards;
-      z-index: 30;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.7); }
-      100% { opacity: 0; transform: translateY(-90px) scale(1.3); }
-    }
-
-    /* Onderste Actieknoppen (Talking Tom Dock) */
-    .bottom-dock {
-      background: rgba(0, 0, 0, 0.28);
-      backdrop-filter: blur(10px);
-      border-top: 2px solid rgba(255,255,255,0.12);
-      padding: 14px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 20;
+    .modal-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffffff;
+      border-radius: 26px;
+      padding: 28px 26px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(66, 14, 58, 0.35);
+      transform: translateY(14px) scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      color: #2d1b2e;
     }
 
-    /* Tekst-input voor als microfoon niet gebruikt wordt */
-    .say-row {
-      display: flex;
-      gap: 8px;
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
     }
-    .say-input {
-      flex: 1;
-      background: rgba(255,255,255,0.92);
-      border: none;
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #8f227a;
+    }
+
+    .modal-text {
+      font-size: 0.98rem;
       font-weight: 600;
-      color: #141724;
-      outline: none;
-    }
-    .say-btn {
-      background: #ffca3a;
-      color: #141724;
-      border: none;
-      border-radius: 16px;
-      padding: 0 16px;
-      font-weight: 900;
-      font-size: 1.1rem;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #c99a18;
-    }
-    .say-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #c99a18;
+      line-height: 1.5;
+      color: #3a293b;
+      margin-bottom: 6px;
     }
 
-    .actions-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
+    .modal-version {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #6b586c;
+      margin-bottom: 20px;
     }
-    .tom-btn {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 3.5px solid #141724;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.65rem;
+
+    .close-btn {
+      background: linear-gradient(135deg, #5cc6bc, #b5389c);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 10px 28px;
+      font-size: 0.95rem;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 0 #141724, 0 8px 18px rgba(0,0,0,0.35);
-      transition: transform 0.1s;
+      box-shadow: 0 6px 16px rgba(154, 42, 130, 0.3);
+      transition: transform 0.12s ease;
     }
-    .tom-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #141724;
-    }
-    .tom-btn.mic-btn {
-      width: 76px;
-      height: 76px;
-      font-size: 2rem;
-      background: #ff595e;
-      color: #fff;
-    }
-    .tom-btn.mic-btn.listening {
-      background: #8ac926;
-      animation: pulseMic 1s infinite;
-    }
-    @keyframes pulseMic {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.09); }
+
+    .close-btn:active {
+      transform: scale(0.95);
     }
   </style>
 </head>
 <body>
 
-<div id="app">
+  <!-- Glitter animatie canvas over het volledige scherm -->
+  <canvas id="glitter-canvas"></canvas>
 
-  <!-- STARTSCHERM: klik op Selina om te starten -->
-  <div id="start-screen">
-    <div class="start-circle" onclick="startApp()">
-      <img src="selina.jpeg" alt="Selina">
-    </div>
-    <div class="version-tag" id="version-start">v1.2</div>
-  </div>
-
-  <!-- BOVENSTE TAMAGOTCHI STATUS BALK -->
-  <div class="top-hud">
-    <div class="header-row">
-      <div class="status-badge" id="mood-badge">😊 Blij</div>
-      <div class="status-badge" id="version-hud">v1.2</div>
-    </div>
-    <div class="bars-grid">
-      <div class="stat-pill">
-        <div class="stat-label"><span>🍕 Honger</span><span id="val-food">85%</span></div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-food" style="width:85%; background:#ff924c;"></div></div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-label"><span>💖 Liefde</span><span id="val-love">90%</span></div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-love" style="width:90%; background:#ff595e;"></div></div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-label"><span>⚡ Energie</span><span id="val-energy">80%</span></div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-energy" style="width:80%; background:#ffca3a;"></div></div>
+  <!-- Startscherm met Selina logo in het midden -->
+  <div class="center-stage">
+    <div class="logo-wrapper" onclick="sparkleBurst()">
+      <div class="logo-inner">
+        <img src="selina-icon.png" onerror="this.onerror=null; this.src='selina.jpeg';" alt="Selina">
       </div>
     </div>
   </div>
 
-  <!-- MIDDEN: TALKING SELINA STAGE -->
-  <div class="stage">
-    <div id="speech-bubble">Hoi! Zeg maar iets!</div>
+  <!-- Ronde info button rechts onderin -->
+  <button class="info-btn" onclick="openInfo()" aria-label="Info">i</button>
 
-    <div id="avatar-wrapper" onclick="petSelina(event)">
-      <div class="avatar-circle" id="avatar-circle">
-        <img src="selina.jpeg" alt="Selina" id="selina-img">
-        <div id="sleep-overlay">💤</div>
-      </div>
+  <!-- Info pop-up -->
+  <div class="modal-backdrop" id="info-modal" onclick="if(event.target===this) closeInfo()">
+    <div class="modal-card">
+      <div class="modal-title">Selina</div>
+      <div class="modal-text">Developed by Daniel van Soest</div>
+      <div class="modal-version" id="version-text">Version v1.3</div>
+      <button class="close-btn" onclick="closeInfo()">OK</button>
     </div>
   </div>
 
-  <!-- ONDERSTE DOCK: TALKING TOM KNOPPEN -->
-  <div class="bottom-dock">
-    <div class="say-row">
-      <input type="text" class="say-input" id="text-to-repeat" placeholder="Typ iets om na te praten..." onkeypress="if(event.key==='Enter') speakInput()">
-      <button class="say-btn" onclick="speakInput()">🗣️</button>
-    </div>
+  <script>
+    // Versienummer ophalen uit version.json
+    fetch('version.json')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.version) {
+          document.getElementById('version-text').textContent = 'Version ' + data.version;
+        }
+      })
+      .catch(() => {});
 
-    <div class="actions-row">
-      <!-- Eten geven -->
-      <button class="tom-btn" style="background:#ff924c;" onclick="feedSelina()" title="Eten geven">
-        🍓
-      </button>
-
-      <!-- Microfoon: praat terug met piepstemmetje -->
-      <button class="tom-btn mic-btn" id="mic-btn" onclick="toggleListening()" title="Praat tegen mij!">
-        🎙️
-      </button>
-
-      <!-- Aaien / Kietelen -->
-      <button class="tom-btn" style="background:#ffca3a;" onclick="tickleSelina()" title="Kietelen">
-        🪶
-      </button>
-
-      <!-- Slapen / Licht uit -->
-      <button class="tom-btn" style="background:#4cc9f0;" onclick="toggleSleep()" title="Slapen">
-        🌙
-      </button>
-    </div>
-  </div>
-
-</div>
-
-<script>
-  // Versie uitlezen uit version.json
-  fetch('version.json')
-    .then(r => r.json())
-    .then(d => {
-      document.getElementById('version-start').textContent = d.version;
-      document.getElementById('version-hud').textContent = d.version;
-    })
-    .catch(() => {});
-
-  // Tamagotchi status
-  let stats = {
-    food: 85,
-    love: 90,
-    energy: 80,
-    isSleeping: false
-  };
-
-  let audioCtx = null;
-  function playTone(freq, type = 'sine', dur = 0.14) {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch(e) {}
-  }
-
-  function startApp() {
-    playTone(523.25, 'triangle', 0.15);
-    const startEl = document.getElementById('start-screen');
-    startEl.style.opacity = '0';
-    setTimeout(() => {
-      startEl.style.display = 'none';
-      repeatWithSqueakyVoice("Hoi! Zeg maar iets, dan praat ik je na!");
-    }, 300);
-  }
-
-  function updateBars() {
-    stats.food = Math.max(0, Math.min(100, stats.food));
-    stats.love = Math.max(0, Math.min(100, stats.love));
-    stats.energy = Math.max(0, Math.min(100, stats.energy));
-
-    document.getElementById('bar-food').style.width = stats.food + '%';
-    document.getElementById('val-food').textContent = stats.food + '%';
-
-    document.getElementById('bar-love').style.width = stats.love + '%';
-    document.getElementById('val-love').textContent = stats.love + '%';
-
-    document.getElementById('bar-energy').style.width = stats.energy + '%';
-    document.getElementById('val-energy').textContent = stats.energy + '%';
-
-    const moodEl = document.getElementById('mood-badge');
-    if (stats.isSleeping) {
-      moodEl.textContent = '😴 Slaapt...';
-    } else if (stats.food < 30) {
-      moodEl.textContent = '😋 Trek!';
-    } else if (stats.energy < 25) {
-      moodEl.textContent = '🥱 Moe';
-    } else {
-      moodEl.textContent = '😊 Super blij!';
+    function openInfo() {
+      document.getElementById('info-modal').classList.add('open');
     }
-  }
 
-  function spawnEmoji(emoji, x, y) {
-    const el = document.createElement('div');
-    el.className = 'floating-emoji';
-    el.textContent = emoji;
-    el.style.left = (x || window.innerWidth / 2 - 15) + 'px';
-    el.style.top = (y || window.innerHeight / 2 - 40) + 'px';
-    document.getElementById('app').appendChild(el);
-    setTimeout(() => el.remove(), 1000);
-  }
+    function closeInfo() {
+      document.getElementById('info-modal').classList.remove('open');
+    }
 
-  function showBubble(text, duration = 3500) {
-    const b = document.getElementById('speech-bubble');
-    b.textContent = text;
-    b.classList.add('visible');
-    clearTimeout(b._timer);
-    b._timer = setTimeout(() => {
-      b.classList.remove('visible');
-    }, duration);
-  }
+    // Glitter-effect over het hele canvas (fijne schitteringen + kleine holografische hartjes zoals in het hoesje)
+    const canvas = document.getElementById('glitter-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
 
-  // TALKING TOM STEMMETJE (Hoge pitch + vrolijke snelheid via Web Speech API)
-  function repeatWithSqueakyVoice(text) {
-    if (!text || !text.trim()) return;
-    if (stats.isSleeping) toggleSleep();
+    const GLITTER_COLORS = [
+      '#ffffff',
+      '#ffe6fa',
+      '#e0fbfc',
+      '#f7aef8',
+      '#b388eb',
+      '#72efdd',
+      '#ffd166',
+      '#ff70a6'
+    ];
 
-    showBubble(text, 4000);
-    const wrapper = document.getElementById('avatar-wrapper');
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'nl-NL';
-      utter.pitch = 1.85; // Echt hoog Talking Tom piepstemmetje!
-      utter.rate = 1.22;  // Iets sneller en speelser
-
-      utter.onstart = () => {
-        wrapper.classList.add('talking');
+    function createParticle(burstX, burstY) {
+      const isHeart = Math.random() < 0.22; // 22% kleine holografische hartjes zoals op de foto
+      return {
+        x: burstX !== undefined ? burstX : Math.random() * width,
+        y: burstY !== undefined ? burstY : Math.random() * height,
+        vx: burstX !== undefined ? (Math.random() - 0.5) * 4.5 : (Math.random() - 0.5) * 0.25,
+        vy: burstY !== undefined ? (Math.random() - 0.5) * 4.5 : (Math.random() * 0.35 + 0.08),
+        size: isHeart ? (Math.random() * 4.5 + 3.5) : (Math.random() * 2.6 + 1.1),
+        color: GLITTER_COLORS[Math.floor(Math.random() * GLITTER_COLORS.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.05 + 0.02,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.03,
+        isHeart: isHeart,
+        life: burstX !== undefined ? 1.0 : null
       };
-      utter.onend = () => {
-        wrapper.classList.remove('talking');
-      };
-      utter.onerror = () => {
-        wrapper.classList.remove('talking');
-      };
-
-      window.speechSynthesis.speak(utter);
-    } else {
-      // Fallback animatie als browser geen TTS ondersteunt
-      wrapper.classList.add('talking');
-      setTimeout(() => wrapper.classList.remove('talking'), 1500);
-    }
-  }
-
-  function speakInput() {
-    const inp = document.getElementById('text-to-repeat');
-    const txt = inp.value.trim();
-    if (txt) {
-      repeatWithSqueakyVoice(txt);
-      inp.value = '';
-    }
-  }
-
-  // MICROFOON LUISTEREN (SpeechRecognition)
-  let recognition = null;
-  let isListening = false;
-
-  function toggleListening() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      showBubble("Typ hieronder iets, dan praat ik het na!", 3000);
-      document.getElementById('text-to-repeat').focus();
-      return;
     }
 
-    if (isListening && recognition) {
-      recognition.stop();
-      return;
+    // Vul het hele canvas met glitters
+    const particleCount = Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 3800));
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(createParticle());
     }
 
-    if (stats.isSleeping) toggleSleep();
-
-    recognition = new SpeechRec();
-    recognition.lang = 'nl-NL';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    const micBtn = document.getElementById('mic-btn');
-
-    recognition.onstart = () => {
-      isListening = true;
-      micBtn.classList.add('listening');
-      showBubble("👂 Ik luister...", 6000);
-      playTone(600, 'sine', 0.1);
-    };
-
-    recognition.onresult = (event) => {
-      const spokenText = event.results[0][0].transcript;
-      setTimeout(() => {
-        repeatWithSqueakyVoice(spokenText);
-      }, 250);
-    };
-
-    recognition.onerror = () => {
-      isListening = false;
-      micBtn.classList.remove('listening');
-      showBubble("Ik hoorde je niet goed, probeer nog eens!", 2500);
-    };
-
-    recognition.onend = () => {
-      isListening = false;
-      micBtn.classList.remove('listening');
-    };
-
-    recognition.start();
-  }
-
-  // VERZORGINGS-ACTIES
-  function petSelina(e) {
-    if (stats.isSleeping) {
-      toggleSleep();
-      return;
+    function sparkleBurst() {
+      const cx = width / 2;
+      const cy = height / 2;
+      for (let i = 0; i < 35; i++) {
+        particles.push(createParticle(cx, cy));
+      }
     }
-    playTone(580, 'sine', 0.1);
-    stats.love += 6;
-    updateBars();
 
-    const wrapper = document.getElementById('avatar-wrapper');
-    wrapper.classList.remove('wiggling');
-    void wrapper.offsetWidth;
-    wrapper.classList.add('wiggling');
-
-    const rect = wrapper.getBoundingClientRect();
-    const x = e ? e.clientX - 15 : rect.left + rect.width / 2;
-    const y = e ? e.clientY - 20 : rect.top + 40;
-    spawnEmoji('💖', x, y);
-  }
-
-  function feedSelina() {
-    if (stats.isSleeping) toggleSleep();
-    playTone(440, 'triangle', 0.12);
-    setTimeout(() => playTone(554, 'triangle', 0.12), 140);
-
-    stats.food += 18;
-    stats.energy += 5;
-    updateBars();
-
-    const wrapper = document.getElementById('avatar-wrapper');
-    wrapper.classList.remove('eating');
-    void wrapper.offsetWidth;
-    wrapper.classList.add('eating');
-
-    const snacks = ['🍓', '🍕', '🧁', '🍉', '🍦'];
-    const snack = snacks[Math.floor(Math.random() * snacks.length)];
-    spawnEmoji(snack);
-    repeatWithSqueakyVoice("Mmm, lekker!");
-  }
-
-  function tickleSelina() {
-    if (stats.isSleeping) toggleSleep();
-    playTone(660, 'sine', 0.08);
-    setTimeout(() => playTone(780, 'sine', 0.08), 90);
-    setTimeout(() => playTone(880, 'sine', 0.12), 180);
-
-    stats.love += 10;
-    stats.energy -= 4;
-    updateBars();
-
-    const wrapper = document.getElementById('avatar-wrapper');
-    wrapper.classList.remove('wiggling');
-    void wrapper.offsetWidth;
-    wrapper.classList.add('wiggling');
-
-    spawnEmoji('😂');
-    repeatWithSqueakyVoice("Hihihi, niet kietelen!");
-  }
-
-  function toggleSleep() {
-    stats.isSleeping = !stats.isSleeping;
-    const app = document.getElementById('app');
-    const sleepOverlay = document.getElementById('sleep-overlay');
-
-    if (stats.isSleeping) {
-      app.classList.add('night-mode');
-      sleepOverlay.classList.add('asleep');
-      playTone(300, 'sine', 0.25);
-      showBubble("Welterusten... Zzz", 2500);
-    } else {
-      app.classList.remove('night-mode');
-      sleepOverlay.classList.remove('asleep');
-      playTone(520, 'sine', 0.18);
-      repeatWithSqueakyVoice("Goedemorgen! Ik ben weer wakker!");
+    function drawHeart(x, y, size, rotation, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.55;
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(-s * 1.8, -s * 0.6, -s * 0.9, -s * 2.1, 0, -s * 0.9);
+      ctx.bezierCurveTo(s * 0.9, -s * 2.1, s * 1.8, -s * 0.6, 0, s);
+      ctx.fill();
+      ctx.restore();
     }
-    updateBars();
-  }
 
-  // Langzaam verloop van Tamagotchi balkjes
-  setInterval(() => {
-    if (stats.isSleeping) {
-      stats.energy += 4;
-      stats.food -= 1;
-    } else {
-      stats.food -= 1;
-      stats.energy -= 1;
+    function drawSparkle(x, y, size, rotation, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+
+      // 4-puntige ster-schittering
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 1.6);
+      ctx.quadraticCurveTo(0, 0, size * 1.6, 0);
+      ctx.quadraticCurveTo(0, 0, 0, size * 1.6);
+      ctx.quadraticCurveTo(0, 0, -size * 1.6, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -size * 1.6);
+      ctx.fill();
+
+      // Zachte gloed
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
-    updateBars();
-  }, 8000);
 
-  updateBars();
-</script>
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += p.speed;
+        p.rotation += p.rotSpeed;
+
+        // Fonkelende alpha (twinkle effect)
+        let twinkle = 0.25 + 0.75 * ((Math.sin(p.phase) + 1) / 2);
+
+        if (p.life !== null) {
+          p.life -= 0.018;
+          twinkle *= Math.max(0, p.life);
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+        } else {
+          // Terugplaatsen aan de bovenkant/zijkant als een glitter uit beeld zweeft
+          if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+          if (p.x > width + 10) p.x = -10;
+          if (p.x < -10) p.x = width + 10;
+        }
+
+        if (p.isHeart) {
+          drawHeart(p.x, p.y, p.size, p.rotation, p.color, twinkle * 0.85);
+        } else {
+          drawSparkle(p.x, p.y, p.size, p.rotation, p.color, twinkle);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
 </body>
 </html>
