@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Selina Games</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="selina-icon.jpg">
+  <meta name="theme-color" content="#7dd3c8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+
+    /* Glitter canvas blokkeert nooit muiskliks of taps */
+    #glitter-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Universele schermopmaak */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Hub iets compacter voor de extra knop */
+    #hub-screen {
+      gap: 16px;
+    }
+
+    /* Startscherm specifiek: verticaal gecentreerd maar iets boven het midden geplaatst */
+    #start-screen {
+      justify-content: flex-start;
+      padding-top: 18vh;
+      z-index: 20;
+    }
+
+    /* Het ronde Selina logo op het startscherm */
+    .logo-wrapper {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 5px solid #8f227a;
+      background: linear-gradient(135deg, #8f227a, #a3298b);
+      box-shadow:
+        0 18px 45px rgba(92, 20, 82, 0.4),
+        0 0 25px rgba(163, 41, 139, 0.35);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Titel op de Games Hub */
+    .hub-title {
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: 900;
+      text-shadow: 0 4px 15px rgba(74, 16, 66, 0.4);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* Standaard knoppen (Start, Back in Hub) */
+    .start-btn, .menu-btn-back, .exit-game-btn, .again-btn {
+      padding: 14px 0;
+      width: 250px;
+      border-radius: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
+      z-index: 30;
+      text-align: center;
+    }
+
+    /* Paarse game-knoppen in de Hub & OK knop in Info */
+    .menu-btn-game {
+      padding: 13px 0;
+      width: 250px;
+      border-radius: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: linear-gradient(135deg, #8f227a, #a3298b);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(66, 14, 58, 0.45);
+      transition: transform 0.15s ease, filter 0.2s ease;
+      z-index: 30;
+      text-align: center;
+    }
+
+    .start-btn:hover, .menu-btn-back:hover, .exit-game-btn:hover, .again-btn:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(1.04);
+    }
+    .menu-btn-game:hover {
+      filter: brightness(1.15);
+      transform: scale(1.04);
+    }
+    .start-btn:active, .menu-btn-back:active, .exit-game-btn:active, .again-btn:active, .menu-btn-game:active {
+      transform: scale(0.96);
+    }
+
+    .exit-game-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: auto;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      z-index: 30;
+    }
+
+    .again-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: auto;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      z-index: 30;
+      background: rgba(143, 34, 122, 0.7);
+      display: none;
+    }
+
+    /* Toggle bovenin spelschermen */
+    .game-settings {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      padding: 5px 14px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 15px rgba(74, 16, 66, 0.2);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 22px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: rgba(255,255,255,0.4);
+      transition: .3s; border-radius: 22px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px;
+      left: 2px; bottom: 2px; background-color: white;
+      transition: .3s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #8f227a; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    /* Ronde Info-knop alleen op startscherm rechts onderin */
+    .info-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 40;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.45rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
+      pointer-events: auto;
+    }
+    .info-btn:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(1.07);
+    }
+    .info-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Spelschermen */
+    #game-screen, #puzzle-screen, #memory-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+    #game-screen.active, #puzzle-screen.active, #memory-screen.active {
+      display: flex;
+    }
+
+    /* Witte balk boven speelveld */
+    .game-hud {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      color: #8f227a;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      margin-top: 36px;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.2);
+    }
+
+    .game-canvas-wrap {
+      position: relative;
+      border: 5px solid #8f227a;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(66, 14, 58, 0.4);
+      background: #2a152d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas#qix-canvas, canvas#puzzle-canvas, canvas#memory-canvas {
+      display: block;
+      background: #2a152d;
+      touch-action: manipulation;
+    }
+    canvas#puzzle-canvas, canvas#memory-canvas {
+      cursor: pointer;
+    }
+
+    /* Besturingsknoppen voor Qix */
+    .game-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      grid-template-rows: repeat(2, 60px);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: 16px;
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(74, 16, 66, 0.2);
+    }
+    .ctrl-btn:active {
+      background: rgba(255,255,255,0.5);
+    }
+    .ctrl-up { grid-column: 2; grid-row: 1; }
+    .ctrl-left { grid-column: 1; grid-row: 2; }
+    .ctrl-down { grid-column: 2; grid-row: 2; }
+    .ctrl-right { grid-column: 3; grid-row: 2; }
+
+    /* Pop-up overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(26, 12, 28, 0.45);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffffff;
+      border-radius: 26px;
+      padding: 28px 26px 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(66, 14, 58, 0.35);
+      color: #2d1b2e;
+    }
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #8f227a;
+    }
+    .modal-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #3a293b;
+      margin-bottom: 6px;
+    }
+    .modal-version {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #6b586c;
+      margin-bottom: 20px;
+    }
+    .close-btn {
+      background: linear-gradient(135deg, #8f227a, #a3298b);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 30px;
+      padding: 12px 42px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(66, 14, 58, 0.45);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .close-btn:hover {
+      filter: brightness(1.15);
+      transform: scale(1.04);
+    }
+    .close-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Glitter canvas -->
+  <canvas id="glitter-canvas"></canvas>
+
+  <!-- SCHERM 1: STARTSCHERM -->
+  <div id="start-screen" class="screen active">
+    <div class="logo-wrapper">
+      <img src="selina.png" onerror="this.onerror=null; this.src='selina-icon.jpg';" alt="Selina">
+    </div>
+    <button class="start-btn" id="start-btn">Start</button>
+  </div>
+
+  <!-- Ronde info button alleen op startscherm -->
