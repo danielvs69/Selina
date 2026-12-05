@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Talking Selina (3D Prototype)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #72d5cb 0%,
+        #a8e4de 24%,
+        #e4dfe8 52%,
+        #d48ec8 78%,
+        #a3298b 100%
+      );
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .back-btn {
+      pointer-events: auto;
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(74, 16, 66, 0.3);
+      text-decoration: none;
+    }
+
+    .status-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.9);
+      color: #8f227a;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 15px rgba(74, 16, 66, 0.2);
+    }
+
+    .controls-bar {
+      position: absolute;
+      bottom: 28px;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 0 20px;
+    }
+
+    .action-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      background: linear-gradient(135deg, #8f227a, #a3298b);
+      color: #ffffff;
+      font-size: 1.6rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(66, 14, 58, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mic-btn {
+      width: 78px;
+      height: 78px;
+      font-size: 2rem;
+    }
+
+    .mic-btn.listening {
+      background: #ff1744;
+      animation: pulse 1.2s infinite;
+    }
+
+    .mic-btn.speaking {
+      background: #00c853;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(255, 23, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0); }
+    }
+  </style>
+  <!-- Three.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">Back</a>
+    <div class="status-pill" id="status-text">Tik op 🎤 om te praten</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="controls-bar">
+    <button class="action-btn" id="btn-wave" title="Zwaaien">👋</button>
+    <button class="action-btn mic-btn" id="btn-mic" title="Praat tegen Selina">🎤</button>
+    <button class="action-btn" id="btn-jump" title="Springen">💖</button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. THREE.JS 3D-SCÈNE & PLACEHOLDER AVATAR
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 4.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Belichting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(3, 6, 4);
+    scene.add(dirLight);
+
+    // Avatar Groep (Vervang dit later door GLTFLoader met een echt 3D-model!)
+    const character = new THREE.Group();
+    scene.add(character);
+
+    const purpleMat = new THREE.MeshStandardMaterial({ color: 0x8f227a, roughness: 0.4 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x2d1b2e });
+    const lipMat = new THREE.MeshStandardMaterial({ color: 0xff1744 });
+
+    // Lichaam
+    const bodyGeo = new THREE.CylinderGeometry(0.45, 0.6, 1.2, 32);
+    const body = new THREE.Mesh(bodyGeo, purpleMat);
+    body.position.y = 0.6;
+    character.add(body);
+
+    // Hoofd
+    const headGroup = new THREE.Group();
+    headGroup.position.y = 1.65;
+    character.add(headGroup);
+
+    const headGeo = new THREE.SphereGeometry(0.52, 32, 32);
+    const head = new THREE.Mesh(headGeo, skinMat);
+    headGroup.add(head);
+
+    // Ogen
+    const eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const pupilGeo = new THREE.SphereGeometry(0.04, 16, 16);
+
+    const leftEye = new THREE.Mesh(eyeGeo, whiteMat);
+    leftEye.position.set(-0.18, 0.1, 0.45);
+    const leftPupil = new THREE.Mesh(pupilGeo, darkMat);
+    leftPupil.position.set(0, 0, 0.06);
+    leftEye.add(leftPupil);
+    headGroup.add(leftEye);
+
+    const rightEye = new THREE.Mesh(eyeGeo, whiteMat);
+    rightEye.position.set(0.18, 0.1, 0.45);
+    const rightPupil = new THREE.Mesh(pupilGeo, darkMat);
+    rightPupil.position.set(0, 0, 0.06);
+    rightEye.add(rightPupil);
+    headGroup.add(rightEye);
+
+    // Mond (deze schaalt mee op stemvolume!)
+    const mouthGeo = new THREE.SphereGeometry(0.12, 16, 16);
+    const mouth = new THREE.Mesh(mouthGeo, lipMat);
+    mouth.position.set(0, -0.15, 0.46);
+    mouth.scale.set(1.2, 0.25, 0.4);
+    headGroup.add(mouth);
+
+    // Armen (voor zwaai-animatie)
+    const armGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.7, 16);
+    const rightArm = new THREE.Mesh(armGeo, skinMat);
+    rightArm.position.set(0.62, 0.85, 0);
+    rightArm.rotation.z = -0.3;
+    character.add(rightArm);
+
+    const leftArm = new THREE.Mesh(armGeo, skinMat);
+    leftArm.position.set(-0.62, 0.85, 0);
+    leftArm.rotation.z = 0.3;
+    character.add(leftArm);
+
+    // Animatie-statussen
+    let animState = 'IDLE'; // IDLE, WAVE, JUMP, POKE
+    let animTimer = 0;
+    let mouthOpenness = 0;
+
+    // Raycaster voor tikken op de 3D-avatar
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('a')) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(character.children, true);
+      if (intersects.length > 0) {
+        triggerAnimation('POKE');
+      }
+    });
+
+    function triggerAnimation(type) {
+      animState = type;
+      animTimer = 0;
+    }
+
+    document.getElementById('btn-wave').addEventListener('click', () => triggerAnimation('WAVE'));
+    document.getElementById('btn-jump').addEventListener('click', () => triggerAnimation('JUMP'));
+
+    // ==========================================
+    // 2. WEB AUDIO API (OPNAME, PITCH & LIPSYNC)
+    // ==========================================
+    const btnMic = document.getElementById('btn-mic');
+    const statusText = document.getElementById('status-text');
+
+    let audioCtx = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let analyser = null;
+    let dataArray = null;
+    let isPlayingBack = false;
+
+    btnMic.addEventListener('click', async () => {
+      if (isPlayingBack) return;
+
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) audioChunks.push(event.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            // Stop microfoon tracks zodat het rode icoon in iOS/Android verdwijnt
+            stream.getTracks().forEach(track => track.stop());
+
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const arrayBuffer = await audioBlob.arrayBuffer();
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+            playPitchShiftedAudio(audioBuffer);
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+          btnMic.classList.add('listening');
+          statusText.textContent = 'Luisteren... (tik om te stoppen)';
+        } catch (err) {
+          statusText.textContent = 'Geen microfoontoegang';
+          console.error(err);
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btnMic.classList.remove('listening');
+        statusText.textContent = 'Verwerken...';
+      }
+    });
+
+    function playPitchShiftedAudio(audioBuffer) {
+      isPlayingBack = true;
+      btnMic.classList.add('speaking');
+      statusText.textContent = 'Selina praat!';
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = audioBuffer;
+
+      // Verhoog afspeelsnelheid + toonhoogte (Talking Tom effect)
+      source.playbackRate.value = 1.42;
+
+      // Analyser voor real-time mondbeweging (lipsync)
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      source.onended = () => {
+        isPlayingBack = false;
+        mouthOpenness = 0;
+        btnMic.classList.remove('speaking');
+        statusText.textContent = 'Tik op 🎤 om te praten';
+      };
+
+      source.start(0);
+    }
+
+    // ==========================================
+    // 3. RENDER LOOP
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      // Standaard rustige ademhaling (Idle)
+      character.position.y = Math.sin(elapsed * 2.5) * 0.04;
+      headGroup.rotation.y = Math.sin(elapsed * 1.2) * 0.08;
+      rightArm.rotation.z = -0.3;
+      rightArm.position.y = 0.85;
+
+      // Specifieke acties
+      if (animState === 'WAVE') {
+        animTimer += dt * 6;
+        rightArm.position.y = 1.25;
+        rightArm.rotation.z = -2.4 + Math.sin(animTimer * 2.5) * 0.4;
+        if (animTimer > 12) animState = 'IDLE';
+      } else if (animState === 'JUMP') {
+        animTimer += dt * 5;
+        character.position.y = Math.abs(Math.sin(animTimer)) * 0.65;
+        character.rotation.y = animTimer * 1.2;
+        if (animTimer > Math.PI * 2) {
+          character.rotation.y = 0;
+          animState = 'IDLE';
+        }
+      } else if (animState === 'POKE') {
+        animTimer += dt * 12;
+        headGroup.rotation.z = Math.sin(animTimer) * 0.25;
+        if (animTimer > 10) {
+          headGroup.rotation.z = 0;
+          animState = 'IDLE';
+        }
+      }
+
+      // Lipsync op basis van audiovolume
+      if (isPlayingBack && analyser && dataArray) {
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          sum += dataArray[i];
+        }
+        const avgVolume = sum / dataArray.length;
+        mouthOpenness = Math.min(1.5, (avgVolume / 65));
+        headGroup.rotation.x = -mouthOpenness * 0.12;
+      } else {
+        mouthOpenness = 0;
+        headGroup.rotation.x = 0;
+      }
+
+      // Mond schalen
+      mouth.scale.y = 0.25 + mouthOpenness * 0.95;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Responsive canvas bij schermrotatie
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
