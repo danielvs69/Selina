@@ -642,7 +642,42 @@
     let memoryWinAnim = 0;
 
     const ANIMAL_EMOJIS = ['🐶', '🐱', '🦊', '🐰', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🐵', '🦉'];
+    
+    const memoryDiffRange = document.getElementById('memory-diff-range');
+    const memLabelEasy = document.getElementById('mem-label-easy');
+    const memLabelMed = document.getElementById('mem-label-med');
+    const memLabelHard = document.getElementById('mem-label-hard');
 
+    let memoryCardCount = 9;   // Start standaard op Easy (9 kaarten)
+    let memoryGridSize = 3;    // Start op 3x3 grid
+
+    if (memoryDiffRange) {
+      memoryDiffRange.addEventListener('input', () => {
+        const val = parseInt(memoryDiffRange.value, 10);
+        
+        // Maak alle labels standaard wit/halfdoorzichtig
+        if(memLabelEasy) { memLabelEasy.style.fontWeight = '600'; memLabelEasy.style.color = '#fff'; }
+        if(memLabelMed) { memLabelMed.style.fontWeight = '600'; memLabelMed.style.color = '#fff'; }
+        if(memLabelHard) { memLabelHard.style.fontWeight = '600'; memLabelHard.style.color = '#fff'; }
+
+        // Bepaal de stand en geef het actieve label de donkerpaarse kleur (#8f227a)
+        if (val === 0) {
+          memoryCardCount = 9;   // Easy (3x3)
+          memoryGridSize = 3;
+          if(memLabelEasy) { memLabelEasy.style.fontWeight = '900'; memLabelEasy.style.color = '#8f227a'; }
+        } else if (val === 1) {
+          memoryCardCount = 16;  // Medium (4x4)
+          memoryGridSize = 4;
+          if(memLabelMed) { memLabelMed.style.fontWeight = '900'; memLabelMed.style.color = '#8f227a'; }
+        } else {
+          memoryCardCount = 25;  // Hard (5x5)
+          memoryGridSize = 5;
+          if(memLabelHard) { memLabelHard.style.fontWeight = '900'; memLabelHard.style.color = '#8f227a'; }
+        }
+        initMemory();
+      });
+    }
+    
     const memorySizeToggle = document.getElementById('memory-size-toggle');
     if (memorySizeToggle) {
       memorySizeToggle.addEventListener('click', () => {
