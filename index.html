@@ -493,6 +493,7 @@
   <!-- SCHERM 5: MEMORY (DIEREN EMOJI'S & 9/16/25 KAARTEN) -->
   <div id="memory-screen" class="screen">
     <button class="exit-game-btn" id="exit-memory-btn">Back</button>
+
     <div class="game-settings" style="flex-direction: column; gap: 4px; padding: 8px 14px;">
       <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.755rem; opacity: 0.9;">
         <span id="mem-label-easy" style="font-weight: 900; color: #8f227a;">Easy</span>
@@ -501,7 +502,6 @@
       </div>
       <input type="range" id="memory-diff-range" min="0" max="2" value="0" step="1" style="width: 100px; cursor: pointer; accent-color: #8f227a;">
     </div>
-    
 
     <button class="again-btn" id="memory-again-btn" style="display: block;" onclick="initMemory()">Again</button>
 
@@ -629,15 +629,15 @@
     const canvasMemory = document.getElementById('memory-canvas');
     const ctxMemory = canvasMemory ? canvasMemory.getContext('2d') : null;
 
-    let memoryCardCount = 16;
-    let memoryGridSize = 4;
+    let memoryCardCount = 9;   // Start standaard op Easy (9 kaarten)
+    let memoryGridSize = 3;    // Start op 3x3 grid
     let memoryCards = [];
     let firstCard = null;
     let secondCard = null;
     let lockBoard = false;
     let memoryMoves = 0;
     let memoryMatches = 0;
-    let memoryPairsNeeded = 8;
+    let memoryPairsNeeded = 4;
     let memorySolved = false;
     let memoryWinAnim = 0;
 
@@ -648,19 +648,14 @@
     const memLabelMed = document.getElementById('mem-label-med');
     const memLabelHard = document.getElementById('mem-label-hard');
 
-    let memoryCardCount = 9;   // Start standaard op Easy (9 kaarten)
-    let memoryGridSize = 3;    // Start op 3x3 grid
-
     if (memoryDiffRange) {
       memoryDiffRange.addEventListener('input', () => {
         const val = parseInt(memoryDiffRange.value, 10);
         
-        // Maak alle labels standaard wit/halfdoorzichtig
         if(memLabelEasy) { memLabelEasy.style.fontWeight = '600'; memLabelEasy.style.color = '#fff'; }
         if(memLabelMed) { memLabelMed.style.fontWeight = '600'; memLabelMed.style.color = '#fff'; }
         if(memLabelHard) { memLabelHard.style.fontWeight = '600'; memLabelHard.style.color = '#fff'; }
 
-        // Bepaal de stand en geef het actieve label de donkerpaarse kleur (#8f227a)
         if (val === 0) {
           memoryCardCount = 9;   // Easy (3x3)
           memoryGridSize = 3;
@@ -674,24 +669,6 @@
           memoryGridSize = 5;
           if(memLabelHard) { memLabelHard.style.fontWeight = '900'; memLabelHard.style.color = '#8f227a'; }
         }
-        initMemory();
-      });
-    }
-    
-    const memorySizeToggle = document.getElementById('memory-size-toggle');
-    if (memorySizeToggle) {
-      memorySizeToggle.addEventListener('click', () => {
-        if (memoryCardCount === 16) {
-          memoryCardCount = 25;
-          memoryGridSize = 5;
-        } else if (memoryCardCount === 25) {
-          memoryCardCount = 9;
-          memoryGridSize = 3;
-        } else {
-          memoryCardCount = 16;
-          memoryGridSize = 4;
-        }
-        document.getElementById('memory-size-label').textContent = memoryCardCount;
         initMemory();
       });
     }
