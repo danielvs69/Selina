@@ -493,10 +493,15 @@
   <!-- SCHERM 5: MEMORY (DIEREN EMOJI'S & 9/16/25 KAARTEN) -->
   <div id="memory-screen" class="screen">
     <button class="exit-game-btn" id="exit-memory-btn">Back</button>
-
-    <div class="game-settings" id="memory-size-toggle" style="cursor: pointer;" title="Tik om te wisselen">
-      <span>Kaarten: </span><span id="memory-size-label" style="font-weight:900; color:#ffca3a; margin-left:4px;">16</span>
+    <div class="game-settings" style="flex-direction: column; gap: 4px; padding: 8px 14px;">
+      <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.755rem; opacity: 0.9;">
+        <span id="mem-label-easy" style="font-weight: 900; color: #8f227a;">Easy</span>
+        <span id="mem-label-med" style="font-weight: 600;">Med</span>
+        <span id="mem-label-hard" style="font-weight: 600;">Hard</span>
+      </div>
+      <input type="range" id="memory-diff-range" min="0" max="2" value="0" step="1" style="width: 100px; cursor: pointer; accent-color: #8f227a;">
     </div>
+    
 
     <button class="again-btn" id="memory-again-btn" style="display: block;" onclick="initMemory()">Again</button>
 
