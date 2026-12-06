@@ -1550,54 +1550,128 @@
       if (!ctxFrogger) return;
       const W = canvasFrogger.width;
       const H = canvasFrogger.height;
-      const cellH = H / fRows;
 
       ctxFrogger.clearRect(0, 0, W, H);
 
-      // Achtergrond kleuren per rij (gras / weg / water)
-      for (let i = 0; i < fRows; i++) {
-        if (i === 0 || i === 6 || i === 10) {
-          ctxFrogger.fillStyle = '#2d4a22'; // Gras
-        } else if (i >= 7 && i <= 9) {
-          ctxFrogger.fillStyle = '#333333'; // Weg
-        } else {
-          ctxFrogger.fillStyle = '#1b4965'; // Water
-        }
-        ctxFrogger.fillRect(0, i * cellH, W, cellH);
-      }
+      // Camera-anker: poezel staat standaard op de 2e rij van onderen (screenRow = 9)
+      const baseWorldY = frogVisualY - 1;
+      const firstRowIdx = Math.floor(baseWorldY);
+      const subOffset = (baseWorldY - firstRowIdx) * fCellH;
 
-      // Teken obstakels (auto's en boomstammen)
-      for (let lane of lanes) {
-        if (lane.type === 'car' || lane.type === 'log') {
-          ctxFrogger.font = `${Math.floor(cellH * 0.75)}px sans-serif`;
-          ctxFrogger.textAlign = 'center';
-          ctxFrogger.textBaseline = 'middle';
-          for (let item of lane.items) {
-            let rx = item.x * fCell;
-            let ry = lane.y * cellH;
-            ctxFrogger.fillText(lane.emoji, rx + (item.w * fCell) / 2, ry + cellH / 2);
+      // Teken wegen en grasbermen
+      for (let i = -1; i <= fVisibleRows + 1; i++) {
+        const wIdx = firstRowIdx + i;
+        if (wIdx < 0 || wIdx >= fWorldRows.length) continue;
+        const row = fWorldRows[wIdx];
+
+        const screenY = H - ((i + 1) * fCellH) + subOffset;
+
+        if (row.type === 'safe') {
+          ctxFrogger.fillStyle = '#2d5a27';
+          ctxFrogger.fillRect(0, screenY, W, fCellH + 1);
+          ctxFrogger.fillStyle = 'rgba(255,255,255,0.12)';
+          ctxFrogger.fillRect(0, screenY, W, 2);
+        } else {
+          ctxFrogger.fillStyle = '#2b2b33';
+          ctxFrogger.fillRect(0, screenY, W, fCellH + 1);
+          ctxFrogger.fillStyle = 'rgba(255, 255, 255, 0.25)';
+          for (let dash = 10; dash < W; dash += 45) {
+            ctxFrogger.fillRect(dash, screenY + fCellH - 2, 22, 2);
           }
         }
       }
 
-      // Teken kikker (of hartje bij winst)
-      ctxFrogger.font = `${Math.floor(cellH * 0.75)}px sans-serif`;
+      // Teken doel-vakjes als je de sprongknop ingedrukt houdt
+      if (isChargingJump && froggerGameState === 'PLAYING') {
+        for (let step = 1; step <= chargeRows; step++) {
+          const targetScreenY = H - ((step + 1) * fCellH);
+          const isFinalTarget = (step === chargeRows);
+          ctxFrogger.fillStyle = isFinalTarget ? 'rgba(255, 23, 68, 0.45)' : 'rgba(255, 255, 255, 0.18)';
+          ctxFrogger.fillRect(frogX * fCellW + 4, targetScreenY + 3, fCellW - 8, fCellH - 6);
+
+          if (isFinalTarget) {
+            ctxFrogger.strokeStyle = '#ffffff';
+            ctxFrogger.lineWidth = 2;
+            ctxFrogger.strokeRect(frogX * fCellW + 4, targetScreenY + 3, fCellW - 8, fCellH - 6);
+          }
+        }
+      }
+
+      // Teken auto's op de wegen
+      for (let i = -1; i <= fVisibleRows + 1; i++) {
+        const wIdx = firstRowIdx + i;
+        if (wIdx < 0 || wIdx >= fWorldRows.length) continue;
+        const row = fWorldRows[wIdx];
+
+        if (row.type === 'road') {
+          const screenY = H - ((i + 1) * fCellH) + subOffset;
+          ctxFrogger.font = `${Math.floor(fCellH * 0.78)}px sans-serif`;
+          ctxFrogger.textAlign = 'center';
+          ctxFrogger.textBaseline = 'middle';
+
+          for (let item of row.items) {
+            const centerX = (item.x + item.w / 2) * fCellW;
+            const centerY = screenY + fCellH / 2;
+
+            ctxFrogger.save();
+            ctxFrogger.translate(centerX, centerY);
+            if (row.speed > 0) {
+              ctxFrogger.scale(-1, 1);
+            }
+            ctxFrogger.fillText(item.emoji, 0, 0);
+            ctxFrogger.restore();
+          }
+        }
+      }
+
+      // Teken de poes (met sprongboog en evt. hartje bij winst/game over)
+      const frogScreenX = frogX * fCellW + fCellW / 2;
+      const frogScreenY = H - (2 * fCellH) + fCellH / 2;
+
+      let jumpScale = 1;
+      if (jumpAirTimer > 0) {
+        const t = 1 - (jumpAirTimer / jumpAirDuration);
+        jumpScale = 1 + Math.sin(t * Math.PI) * 0.55;
+      }
+
+      ctxFrogger.save();
+      ctxFrogger.translate(frogScreenX, frogScreenY);
+      ctxFrogger.scale(jumpScale, jumpScale);
+      ctxFrogger.font = `${Math.floor(fCellH * 0.8)}px sans-serif`;
       ctxFrogger.textAlign = 'center';
       ctxFrogger.textBaseline = 'middle';
-      let fx = frog.x * fCell + fCell / 2;
-      let fy = frog.y * cellH + cellH / 2;
-      ctxFrogger.fillText(froggerGameState === 'WON' ? '💖' : '🐸', fx, fy);
+      ctxFrogger.fillText('🐱', 0, 0);
+      ctxFrogger.restore();
 
+      // Oplaadbalk onder de poes
+      if (isChargingJump && froggerGameState === 'PLAYING') {
+        const barW = 46;
+        const barH = 8;
+        const bx = frogScreenX - barW / 2;
+        const by = frogScreenY + fCellH * 0.45;
+
+        ctxFrogger.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctxFrogger.fillRect(bx, by, barW, barH);
+
+        ctxFrogger.fillStyle = chargeRows === 4 ? '#ff1744' : (chargeRows >= 2 ? '#ffca3a' : '#00e676');
+        ctxFrogger.fillRect(bx + 1, by + 1, ((barW - 2) * chargeRows) / 4, barH - 2);
+      }
+
+      // Game Over scherm
       if (froggerGameState === 'GAMEOVER') {
         ctxFrogger.fillStyle = 'rgba(0, 0, 0, 0.75)';
         ctxFrogger.fillRect(0, 0, W, H);
         ctxFrogger.fillStyle = '#ff1744';
-        ctxQuizFont = 'bold 32px sans-serif';
         ctxFrogger.font = 'bold 32px sans-serif';
         ctxFrogger.textAlign = 'center';
-        ctxFrogger.fillText('GAME OVER', W / 2, H / 2);
+        ctxFrogger.fillText('GAME OVER', W / 2, H / 2 - 12);
+
+        ctxFrogger.fillStyle = '#ffffff';
+        ctxFrogger.font = 'bold 18px sans-serif';
+        ctxFrogger.fillText(`Rows crossed: ${froggerScore}`, W / 2, H / 2 + 22);
       }
     }
+    
 
     // --- GLITTER ANIMATIE (BACKGROUND) ---
     const glitterCanvas = document.getElementById('glitter-canvas');
