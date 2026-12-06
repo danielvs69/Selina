@@ -1374,6 +1374,215 @@
       }
     }
 
+    // --- FROGGER SPEL LOGICA ---
+    const canvasFrogger = document.getElementById('frogger-canvas');
+    const ctxFrogger = canvasFrogger ? canvasFrogger.getContext('2d') : null;
+
+    const fCols = 9;
+    const fRows = 11;
+    const fCell = 40; // 9 * 40 = 360 breed, 11 * 34.5 ≈ 380 hoog
+
+    let frog = { x: 4, y: 10 };
+    let froggerLives = 3;
+    let froggerScore = 0;
+    let froggerHighscore = parseInt(localStorage.getItem('selina_frogger_best') || '0', 10);
+    let froggerGameState = 'PLAYING'; // PLAYING, WON, GAMEOVER
+    let froggerWinAnim = 0;
+
+    // Rijbanen (auto's onderin, rivier bovenin)
+    let lanes = [
+      { type: 'safe', y: 10 }, // Startberm
+      { type: 'car', y: 9, speed: 1.5, items: [{x:1, w:2}, {x:5, w:2}], emoji: '🚗' },
+      { type: 'car', y: 8, speed: -2.0, items: [{x:0, w:1}, {x:4, w:1}, {x:7, w:1}], emoji: '🚕' },
+      { type: 'car', y: 7, speed: 1.2, items: [{x:2, w:3}], emoji: '🚌' },
+      { type: 'safe', y: 6 }, // Middenberm
+      { type: 'log', y: 5, speed: -1.5, items: [{x:0, w:2}, {x:4, w:2}, {x:7, w:2}], emoji: '🪵' },
+      { type: 'log', y: 4, speed: 2.0, items: [{x:1, w:3}, {x:6, w:2}], emoji: '🪵' },
+      { type: 'log', y: 3, speed: -1.8, items: [{x:0, w:2}, {x:5, w:3}], emoji: '🪵' },
+      { type: 'safe', y: 2 }, // Finishberm voor de eindsloot
+      { type: 'safe', y: 1 },
+      { type: 'safe', y: 0 }  // Finish
+    ];
+
+    function startFrogger() {
+      initFrogger();
+      if (froggerInterval) clearInterval(froggerInterval);
+      froggerInterval = setInterval(updateFrogger, 1000 / 30);
+    }
+
+    function initFrogger() {
+      frog = { x: 4, y: 10 };
+      froggerLives = 3;
+      froggerScore = 0;
+      froggerGameState = 'PLAYING';
+      froggerWinAnim = 0;
+      const againBtnF = document.getElementById('frogger-again-btn');
+      if (againBtnF) againBtnF.style.display = 'none';
+      updateFroggerHud();
+    }
+
+    function moveFrog(dx, dy) {
+      if (froggerGameState !== 'PLAYING') return;
+      frog.x += dx;
+      frog.y += dy;
+
+      // Grensbeveiliging
+      if (frog.x < 0) frog.x = 0;
+      if (frog.x >= fCols) frog.x = fCols - 1;
+      if (frog.y < 0) frog.y = 0;
+      if (frog.y >= fRows) frog.y = fRows - 1;
+
+      // Score verhogen als je naar voren gaat
+      if (frog.y < (10 - froggerScore)) {
+        froggerScore = 10 - frog.y;
+        if (froggerScore > froggerHighscore) {
+          froggerHighscore = froggerScore;
+          localStorage.setItem('selina_frogger_best', froggerHighscore.toString());
+        }
+      }
+
+      // Check winst (rij 0 bereikt)
+      if (frog.y === 0) {
+        froggerGameState = 'WON';
+        const againBtnF = document.getElementById('frogger-again-btn');
+        if (againBtnF) againBtnF.style.display = 'block';
+      }
+
+      updateFroggerHud();
+    }
+
+    // Besturing via schermknoppen
+    const fUp = document.getElementById('frogger-btn-up');
+    const fDown = document.getElementById('frogger-btn-down');
+    const fLeft = document.getElementById('frogger-btn-left');
+    const fRight = document.getElementById('frogger-btn-right');
+
+    if (fUp) fUp.addEventListener('click', () => moveFrog(0, -1));
+    if (fDown) fDown.addEventListener('click', () => moveFrog(0, 1));
+    if (fLeft) fLeft.addEventListener('click', () => moveFrog(-1, 0));
+    if (fRight) fRight.addEventListener('click', () => moveFrog(1, 0));
+
+    // Toetsenbord besturing
+    window.addEventListener('keydown', e => {
+      if (!froggerScreen.classList.contains('active')) return;
+      if (e.key === 'ArrowUp') moveFrog(0, -1);
+      if (e.key === 'ArrowDown') moveFrog(0, 1);
+      if (e.key === 'ArrowLeft') moveFrog(-1, 0);
+      if (e.key === 'ArrowRight') moveFrog(1, 0);
+    });
+
+    function updateFrogger() {
+      if (froggerGameState === 'PLAYING') {
+        // Beweeg obstakels
+        for (let lane of lanes) {
+          if (lane.type === 'car' || lane.type === 'log') {
+            for (let item of lane.items) {
+              item.x += lane.speed * 0.04;
+              if (item.x > fCols) item.x = -item.w;
+              if (item.x < -item.w) item.x = fCols;
+            }
+          }
+        }
+
+        // Check botsingen op de rijbanen
+        let currentLane = lanes.find(l => l.y === frog.y);
+        if (currentLane) {
+          if (currentLane.type === 'car') {
+            let hit = currentLane.items.some(item => frog.x >= item.x && frog.x < item.x + item.w);
+            if (hit) loseFroggerLife();
+          } else if (currentLane.type === 'log') {
+            // Op een boomstam meebewegen
+            let onLog = currentLane.items.find(item => frog.x >= item.x && frog.x < item.x + item.w);
+            if (onLog) {
+              frog.x += currentLane.speed * 0.04;
+              if (frog.x < 0 || frog.x >= fCols) loseFroggerLife();
+            } else {
+              // In het water gevallen!
+              loseFroggerLife();
+            }
+          }
+        }
+      } else if (froggerGameState === 'WON') {
+        froggerWinAnim += 0.18;
+      }
+
+      renderFrogger();
+    }
+
+    function loseFroggerLife() {
+      froggerLives--;
+      frog = { x: 4, y: 10 }; // Terug naar start
+      if (froggerLives <= 0) {
+        froggerGameState = 'GAMEOVER';
+        const againBtnF = document.getElementById('frogger-again-btn');
+        if (againBtnF) againBtnF.style.display = 'block';
+      }
+      updateFroggerHud();
+    }
+
+    function updateFroggerHud() {
+      const scoreElem = document.getElementById('frogger-hud-score');
+      if (scoreElem) scoreElem.textContent = `Best: ${froggerHighscore} | Score: ${froggerScore}`;
+      
+      let hearts = '';
+      for (let i = 0; i < froggerLives; i++) hearts += '❤️';
+      const livesElem = document.getElementById('frogger-hud-lives');
+      if (livesElem) livesElem.textContent = hearts || '❌';
+    }
+
+    function renderFrogger() {
+      if (!ctxFrogger) return;
+      const W = canvasFrogger.width;
+      const H = canvasFrogger.height;
+      const cellH = H / fRows;
+
+      ctxFrogger.clearRect(0, 0, W, H);
+
+      // Achtergrond kleuren per rij (gras / weg / water)
+      for (let i = 0; i < fRows; i++) {
+        if (i === 0 || i === 6 || i === 10) {
+          ctxFrogger.fillStyle = '#2d4a22'; // Gras
+        } else if (i >= 7 && i <= 9) {
+          ctxFrogger.fillStyle = '#333333'; // Weg
+        } else {
+          ctxFrogger.fillStyle = '#1b4965'; // Water
+        }
+        ctxFrogger.fillRect(0, i * cellH, W, cellH);
+      }
+
+      // Teken obstakels (auto's en boomstammen)
+      for (let lane of lanes) {
+        if (lane.type === 'car' || lane.type === 'log') {
+          ctxFrogger.font = `${Math.floor(cellH * 0.75)}px sans-serif`;
+          ctxFrogger.textAlign = 'center';
+          ctxFrogger.textBaseline = 'middle';
+          for (let item of lane.items) {
+            let rx = item.x * fCell;
+            let ry = lane.y * cellH;
+            ctxFrogger.fillText(lane.emoji, rx + (item.w * fCell) / 2, ry + cellH / 2);
+          }
+        }
+      }
+
+      // Teken kikker (of hartje bij winst)
+      ctxFrogger.font = `${Math.floor(cellH * 0.75)}px sans-serif`;
+      ctxFrogger.textAlign = 'center';
+      ctxFrogger.textBaseline = 'middle';
+      let fx = frog.x * fCell + fCell / 2;
+      let fy = frog.y * cellH + cellH / 2;
+      ctxFrogger.fillText(froggerGameState === 'WON' ? '💖' : '🐸', fx, fy);
+
+      if (froggerGameState === 'GAMEOVER') {
+        ctxFrogger.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctxFrogger.fillRect(0, 0, W, H);
+        ctxFrogger.fillStyle = '#ff1744';
+        ctxQuizFont = 'bold 32px sans-serif';
+        ctxFrogger.font = 'bold 32px sans-serif';
+        ctxFrogger.textAlign = 'center';
+        ctxFrogger.fillText('GAME OVER', W / 2, H / 2);
+      }
+    }
+
     // --- GLITTER ANIMATIE (BACKGROUND) ---
     const glitterCanvas = document.getElementById('glitter-canvas');
     const glitterCtx = glitterCanvas ? glitterCanvas.getContext('2d') : null;
