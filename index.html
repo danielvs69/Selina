@@ -516,6 +516,29 @@
     </div>
   </div>
 
+  <!-- SCHERM 6: FROGGER -->
+  <div id="frogger-screen" class="screen">
+    <button class="exit-game-btn" id="exit-frogger-btn">Back</button>
+
+    <button class="again-btn" id="frogger-again-btn" style="display: block;" onclick="initFrogger()">Again</button>
+
+    <div class="game-hud">
+      <span id="frogger-hud-score">Best: 0 | Score: 0</span>
+      <span id="frogger-hud-lives">❤️❤️❤️</span>
+    </div>
+    <div class="game-canvas-wrap">
+      <canvas id="frogger-canvas" width="360" height="380"></canvas>
+    </div>
+
+    <!-- Besturingsknoppen voor mobiel -->
+    <div class="game-controls">
+      <button class="ctrl-btn ctrl-up" id="frogger-btn-up">▲</button>
+      <button class="ctrl-btn ctrl-left" id="frogger-btn-left">◀</button>
+      <button class="ctrl-btn ctrl-down" id="frogger-btn-down">▼</button>
+      <button class="ctrl-btn ctrl-right" id="frogger-btn-right">▶</button>
+    </div>
+  </div>
+
   <!-- Info pop-up -->
   <div class="modal-backdrop" id="info-modal">
     <div class="modal-card">
